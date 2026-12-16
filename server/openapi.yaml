@@ -1,0 +1,268 @@
+openapi: 3.0.3
+info:
+  title: Tuntas API
+  version: 1.0.0
+  description: API untuk aplikasi to-do list Tuntas.
+servers:
+  - url: http://localhost:3001
+    description: Pengembangan lokal
+tags:
+  - name: Health
+  - name: Tasks
+  - name: Stats
+paths:
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: Cek status server
+      responses:
+        '200':
+          description: Server aktif
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: ok
+  /api/v1/tasks:
+    get:
+      tags: [Tasks]
+      summary: Ambil daftar task
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [all, active, done], default: all }
+        - in: query
+          name: priority
+          schema: { type: string, enum: [low, medium, high] }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [createdAt, dueDate, priority, order], default: createdAt }
+        - in: query
+          name: dir
+          schema: { type: string, enum: [asc, desc], default: desc }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: Daftar task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [Tasks]
+      summary: Buat task baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '201':
+          description: Task dibuat
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/tasks/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Tasks]
+      summary: Ambil satu task
+      responses:
+        '200':
+          description: Detail task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Tasks]
+      summary: Ubah task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Task diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Tasks]
+      summary: Hapus task
+      responses:
+        '204':
+          description: Task dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/stats/today:
+    get:
+      tags: [Stats]
+      summary: Statistik task hari ini
+      parameters:
+        - in: query
+          name: date
+          required: true
+          schema: { type: string, example: '2026-12-17' }
+      responses:
+        '200':
+          description: Statistik hari ini
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TodayStats'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+components:
+  responses:
+    BadRequest:
+      description: Permintaan tidak valid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFound:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    ValidationError:
+      description: Data tidak valid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+  schemas:
+    Task:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        notes: { type: string }
+        done: { type: boolean }
+        priority: { type: string, enum: [low, medium, high] }
+        category: { type: string, nullable: true }
+        dueDate: { type: string, nullable: true, example: '2026-12-18' }
+        subtasks:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+              done: { type: boolean }
+        order: { type: number }
+        pomodoros: { type: integer }
+        isFocus: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time, nullable: true }
+    TaskCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        notes: { type: string, maxLength: 500 }
+        done: { type: boolean }
+        priority: { type: string, enum: [low, medium, high] }
+        category: { type: string, nullable: true, maxLength: 30 }
+        dueDate: { type: string, nullable: true }
+        subtasks: { type: array }
+        order: { type: number }
+        pomodoros: { type: integer, minimum: 0 }
+        isFocus: { type: boolean }
+    TaskUpdate:
+      type: object
+      description: Minimal satu field harus diisi. Field tak dikenal ditolak.
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        notes: { type: string, maxLength: 500 }
+        done: { type: boolean }
+        priority: { type: string, enum: [low, medium, high] }
+        category: { type: string, nullable: true, maxLength: 30 }
+        dueDate: { type: string, nullable: true }
+        subtasks: { type: array }
+        order: { type: number }
+        pomodoros: { type: integer, minimum: 0 }
+        isFocus: { type: boolean }
+    TaskResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Task'
+    TaskListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Task' }
+        meta:
+          type: object
+          properties:
+            total: { type: integer }
+            page: { type: integer }
+            limit: { type: integer }
+            totalPages: { type: integer }
+    TodayStats:
+      type: object
+      properties:
+        date: { type: string }
+        total: { type: integer }
+        done: { type: integer }
+        percent: { type: integer }
+        overdue: { type: integer }
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }

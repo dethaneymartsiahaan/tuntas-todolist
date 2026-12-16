@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mode Fokus (Gelap), Tuntas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F6F8FC',
+        'surface-card': '#FFFFFF',
+        'on-surface': '#1F2430',
+        'on-surface-secondary': '#5F6877',
+        'outline': '#E3E6EE',
+        'primary': '#1A73E8',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F0FE',
+        'on-primary-soft': '#004493',
+        'success': '#1E8E3E',
+        'on-success': '#101010',
+        'success-soft': '#E6F4EA',
+        'on-success-soft': '#137333',
+        'warning': '#B06000',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF7E0',
+        'on-warning-soft': '#AB5E00',
+        'danger': '#D93025',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FCE8E6',
+        'on-danger-soft': '#B31412',
+        'morning-start': '#E8F0FE',
+        'morning-end': '#F6F9FF',
+        'warm-start': '#FEF7E0',
+        'warm-end': '#FFFDF5',
+        'complete-start': '#E6F4EA',
+        'complete-end': '#F4FBF6',
+        'dark-surface': '#0F1218',
+        'dark-surface-card': '#171B24',
+        'dark-on-surface': '#E8EAF0',
+        'dark-on-surface-secondary': '#9AA3B2',
+        'dark-outline': '#2A3040',
+        'dark-primary': '#8AB4F8',
+        'dark-on-primary': '#0F1218',
+        'dark-primary-soft': '#1E2B45',
+        'dark-on-primary-soft': '#8AB4F8',
+        'dark-warning-soft': '#2E2614',
+        'dark-on-warning-soft': '#FDD663',
+        'dark-danger-soft': '#2C1618',
+        'dark-on-danger-soft': '#F28B82',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'card': '12px',
+        'input': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-5': '20px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-10': '40px',
+        'space-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'progress-ring': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'progress-ring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'progress-ring': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@600&amp;family=Outfit:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .focus-ambient-dark {
+      background-color: #0F1218;
+      background-image:
+        radial-gradient(circle at 30% 25%, rgba(30, 43, 69, 0.75) 0%, rgba(15, 18, 24, 0) 55%),
+        radial-gradient(circle at 75% 75%, rgba(46, 38, 20, 0.45) 0%, rgba(15, 18, 24, 0) 50%);
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col justify-between focus-ambient-dark px-space-8 py-space-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Bilah Atas Bebas Gangguan -->
+    <header class="w-full max-w-[960px] mx-auto flex items-center justify-between gap-space-4">
+      <button type="button" class="min-h-[44px] px-space-4 rounded-full bg-dark-surface-card border border-dark-outline text-dark-on-surface font-label inline-flex items-center gap-space-2 hover:bg-dark-primary-soft hover:text-dark-on-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-rounded text-[20px]" aria-hidden="true">arrow_back</span>
+        <span class="text-label-md" data-design-text-token="label-md">Keluar Mode Fokus</span>
+      </button>
+
+      <div class="px-space-4 py-space-2 rounded-full bg-dark-surface-card border border-dark-outline text-dark-on-surface-secondary font-label inline-flex items-center gap-space-2">
+        <span class="material-symbols-rounded text-[18px] text-dark-primary" aria-hidden="true">timer</span>
+        <span class="text-label-sm tabular-nums" data-design-text-token="label-sm">Sesi Fokus #1, 25 Menit</span>
+      </div>
+    </header>
+
+    <!-- Panggung Tengah -->
+    <main class="w-full max-w-[560px] mx-auto flex flex-col items-center text-center gap-space-6 py-space-6">
+
+      <!-- Lencana Task Aktif & Judul -->
+      <div class="flex flex-col items-center gap-space-3">
+        <div class="flex flex-wrap items-center justify-center gap-space-2">
+          <span class="px-space-3 py-space-1 rounded-full bg-dark-primary-soft text-dark-on-primary-soft font-label text-label-sm" data-design-text-token="label-sm"># Kuliah</span>
+          <span class="inline-flex items-center gap-space-1 px-space-3 py-space-1 rounded-full bg-dark-warning-soft text-dark-on-warning-soft font-label text-label-sm" data-design-text-token="label-sm">
+            <span class="material-symbols-rounded text-[16px]" aria-hidden="true">priority_high</span>
+            <span>Prioritas Tinggi</span>
+          </span>
+        </div>
+        <h1 class="font-headline text-display-lg text-dark-on-surface" data-design-text-token="display-lg">Laporan PKK</h1>
+      </div>
+
+      <!-- Cincin Progres Melingkar & Hitung Mundur Digital -->
+      <div class="relative w-64 h-64 flex items-center justify-center" role="timer" aria-label="Sisa waktu fokus 24 menit 15 detik">
+        <svg class="w-64 h-64 -rotate-90" viewBox="0 0 240 240">
+          <circle cx="120" cy="120" r="106" fill="#171B24" stroke="#2A3040" stroke-width="10"></circle>
+          <circle cx="120" cy="120" r="106" fill="none" stroke="#8AB4F8" stroke-width="10" stroke-linecap="round" stroke-dasharray="666.02" stroke-dashoffset="20.0"></circle>
+        </svg>
+        <div class="absolute flex flex-col items-center gap-space-1">
+          <span class="font-mono text-display-lg text-dark-on-surface tabular-nums" data-design-text-token="display-lg">24:15</span>
+          <span class="font-caption text-caption text-dark-on-surface-secondary" data-design-text-token="caption">Berjalan</span>
+        </div>
+      </div>
+
+      <!-- Tab Mode Sesi -->
+      <div role="tablist" aria-label="Mode sesi fokus" class="inline-flex items-center gap-space-1 p-space-1 rounded-full bg-dark-surface-card border border-dark-outline">
+        <button role="tab" type="button" aria-selected="true" class="min-h-[44px] px-space-5 rounded-full bg-dark-primary-soft text-dark-on-primary-soft font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2" data-design-text-token="label-md">
+          Fokus 25m
+        </button>
+        <button role="tab" type="button" aria-selected="false" class="min-h-[44px] px-space-5 rounded-full text-dark-on-surface-secondary hover:text-dark-on-surface font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2" data-design-text-token="label-md">
+          Istirahat 5m
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Kontrol Bawah -->
+    <footer class="w-full max-w-[560px] mx-auto flex flex-col items-center gap-space-4 pb-space-4">
+      <div class="flex flex-wrap items-center justify-center gap-space-3">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[44px] px-space-8 rounded-full bg-dark-primary text-dark-on-primary font-label inline-flex items-center justify-center gap-space-2 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-opacity duration-state-change ease-state-change">
+          <span class="material-symbols-rounded text-[20px]" aria-hidden="true">pause</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Jeda</span>
+        </button>
+
+        <button type="button" class="min-h-[44px] px-space-6 rounded-full bg-dark-surface-card border border-dark-outline text-dark-on-surface font-label inline-flex items-center justify-center gap-space-2 hover:bg-dark-primary-soft hover:text-dark-on-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-rounded text-[20px]" aria-hidden="true">check_circle</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Tandai Selesai</span>
+        </button>
+      </div>
+
+      <p class="font-body text-body-md text-dark-on-surface-secondary tabular-nums" data-design-text-token="body-md">0 sesi fokus selesai hari ini</p>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambah Task (Mobile) — Tuntas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F6F8FC',
+        'surface-card': '#FFFFFF',
+        'on-surface': '#1F2430',
+        'on-surface-secondary': '#5F6877',
+        'outline': '#E3E6EE',
+        'primary': '#1A73E8',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F0FE',
+        'on-primary-soft': '#004493',
+        'success': '#1E8E3E',
+        'on-success': '#101010',
+        'success-soft': '#E6F4EA',
+        'on-success-soft': '#137333',
+        'warning': '#B06000',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF7E0',
+        'on-warning-soft': '#AB5E00',
+        'danger': '#D93025',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FCE8E6',
+        'on-danger-soft': '#B31412',
+        'morning-start': '#E8F0FE',
+        'morning-end': '#F6F9FF',
+        'warm-start': '#FEF7E0',
+        'warm-end': '#FFFDF5',
+        'complete-start': '#E6F4EA',
+        'complete-end': '#F4FBF6',
+        'dark-surface': '#0F1218',
+        'dark-surface-card': '#171B24',
+        'dark-on-surface': '#E8EAF0',
+        'dark-on-surface-secondary': '#9AA3B2',
+        'dark-outline': '#2A3040',
+        'dark-primary': '#8AB4F8',
+        'dark-on-primary': '#0F1218',
+        'dark-primary-soft': '#1E2B45',
+        'dark-on-primary-soft': '#8AB4F8',
+        'dark-warning-soft': '#2E2614',
+        'dark-on-warning-soft': '#FDD663',
+        'dark-danger-soft': '#2C1618',
+        'dark-on-danger-soft': '#F28B82',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'card': '12px',
+        'input': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-5': '20px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-10': '40px',
+        'space-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'progress-ring': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'progress-ring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'progress-ring': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
+
+  <!-- Latar Semua task mobile yang diredupkan -->
+  <div class="min-h-[884px] flex flex-col bg-surface max-w-[360px] mx-auto pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="px-space-4 pt-space-4 pb-space-3 flex items-center justify-between">
+      <p class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Semua task</p>
+    </div>
+    <div class="px-space-4 flex flex-col gap-space-2">
+      <div class="bg-surface-card border border-outline rounded-card p-space-4">
+        <p class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Laporan PKK</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Form Tambah Task -->
+  <div class="fixed inset-0 z-20 max-w-[360px] mx-auto flex flex-col justify-end bg-on-surface/40">
+    <section role="dialog" aria-modal="true" aria-labelledby="add-sheet-title" class="bg-surface-card rounded-t-card border-t border-outline flex flex-col max-h-[795px] shadow-[0_-12px_32px_-8px_rgba(31,36,48,0.16)]" data-stitch-vh="max-h-[795px]===max-h-[90vh]">
+      <div class="pt-space-3 px-space-4 flex flex-col gap-space-2 border-b border-outline pb-space-3">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <h1 id="add-sheet-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Tambah task</h1>
+          <button type="button" aria-label="Tutup form tambah task" class="w-11 h-11 rounded-sm inline-flex items-center justify-center text-on-surface-secondary">
+            <span class="material-symbols-rounded text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <form class="flex flex-col flex-1 overflow-y-auto" novalidate>
+        <div class="px-space-4 py-space-4 flex flex-col gap-space-4">
+
+          <!-- Judul (wajib, 0/120, error state) -->
+          <div class="flex flex-col gap-space-1">
+            <div class="flex items-center justify-between">
+              <label for="m-title" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Judul <span class="text-on-danger-soft" aria-hidden="true">*</span>
+              </label>
+              <span class="font-body text-caption text-on-surface-secondary tabular-nums" data-design-text-token="caption">0/120</span>
+            </div>
+            <div class="min-h-[44px] flex items-center rounded-input bg-surface-card border-2 border-danger px-space-3">
+              <input id="m-title" type="text" required aria-invalid="true" aria-describedby="m-title-error" placeholder="Contoh: Laporan PKK" class="w-full min-w-0 border-0 p-0 bg-transparent font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:ring-0 focus:outline-none">
+              <span class="material-symbols-rounded text-[20px] text-on-danger-soft ml-space-2 flex-shrink-0" aria-hidden="true">error</span>
+            </div>
+            <p id="m-title-error" role="alert" class="flex items-center gap-space-1 text-caption text-on-danger-soft font-body" data-design-text-token="caption">
+              <span class="material-symbols-rounded text-[16px]" aria-hidden="true">error</span>
+              <span>Isi judul task dulu.</span>
+            </p>
+          </div>
+
+          <!-- Catatan (0/500) -->
+          <div class="flex flex-col gap-space-1">
+            <div class="flex items-center justify-between">
+              <label for="m-add-notes" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Catatan</label>
+              <span class="font-body text-caption text-on-surface-secondary tabular-nums" data-design-text-token="caption">0/500</span>
+            </div>
+            <textarea id="m-add-notes" rows="3" maxlength="500" placeholder="Tambahkan detail..." class="w-full rounded-input bg-surface-card border border-outline px-space-3 py-space-2 font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none resize-none"></textarea>
+          </div>
+
+          <!-- Tenggat -->
+          <div class="flex flex-col gap-space-1">
+            <label for="m-add-due" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Tenggat</label>
+            <div class="min-h-[44px] flex items-center bg-surface-card border border-outline rounded-input px-space-3">
+              <span class="material-symbols-rounded text-[20px] text-on-surface-secondary mr-space-2" aria-hidden="true">event</span>
+              <input id="m-add-due" type="text" placeholder="Pilih tanggal (misal: Besok)" class="w-full min-w-0 border-0 p-0 bg-transparent font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:ring-0 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Prioritas (default Sedang) -->
+          <div class="flex flex-col gap-space-2">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Prioritas</span>
+            <div class="grid grid-cols-3 gap-space-2">
+              <button type="button" class="min-h-[44px] rounded-sm bg-surface-card border border-outline text-on-surface-secondary font-label inline-flex items-center justify-center gap-space-1">
+                <span class="material-symbols-rounded text-[18px]" aria-hidden="true">arrow_downward</span>
+                <span class="text-label-sm" data-design-text-token="label-sm">Rendah</span>
+              </button>
+              <button type="button" class="min-h-[44px] rounded-sm bg-primary-soft border border-primary text-on-primary-soft font-label inline-flex items-center justify-center gap-space-1">
+                <span class="material-symbols-rounded text-[18px]" aria-hidden="true">remove</span>
+                <span class="text-label-sm" data-design-text-token="label-sm">Sedang</span>
+              </button>
+              <button type="button" class="min-h-[44px] rounded-sm bg-surface-card border border-outline text-on-surface-secondary font-label inline-flex items-center justify-center gap-space-1">
+                <span class="material-symbols-rounded text-[18px]" aria-hidden="true">priority_high</span>
+                <span class="text-label-sm" data-design-text-token="label-sm">Tinggi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kategori -->
+          <div class="flex flex-col gap-space-2">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kategori</span>
+            <div class="flex flex-wrap gap-space-2">
+              <button type="button" class="min-h-[44px] px-space-3 rounded-full bg-primary-soft border border-primary text-on-primary-soft font-label text-label-sm" data-design-text-token="label-sm">#Kuliah</button>
+              <button type="button" class="min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label text-label-sm" data-design-text-token="label-sm">#Organisasi</button>
+              <button type="button" class="min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label text-label-sm" data-design-text-token="label-sm">#Pribadi</button>
+            </div>
+          </div>
+
+        </div>
+
+        <footer class="px-space-4 py-space-3 border-t border-outline bg-surface-card flex items-center justify-end gap-space-2">
+          <button type="button" class="min-h-[44px] px-space-4 rounded-sm bg-surface-card border border-outline text-on-surface font-label">
+            <span class="text-label-md" data-design-text-token="label-md">Batal</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="min-h-[44px] px-space-4 rounded-sm bg-primary text-on-primary font-label">
+            <span class="text-label-lg" data-design-text-token="label-lg">Simpan task</span>
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+
+
+</body></html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Task — Tuntas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F6F8FC',
+        'surface-card': '#FFFFFF',
+        'on-surface': '#1F2430',
+        'on-surface-secondary': '#5F6877',
+        'outline': '#E3E6EE',
+        'primary': '#1A73E8',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F0FE',
+        'on-primary-soft': '#004493',
+        'success': '#1E8E3E',
+        'on-success': '#101010',
+        'success-soft': '#E6F4EA',
+        'on-success-soft': '#137333',
+        'warning': '#B06000',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF7E0',
+        'on-warning-soft': '#AB5E00',
+        'danger': '#D93025',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FCE8E6',
+        'on-danger-soft': '#B31412',
+        'morning-start': '#E8F0FE',
+        'morning-end': '#F6F9FF',
+        'warm-start': '#FEF7E0',
+        'warm-end': '#FFFDF5',
+        'complete-start': '#E6F4EA',
+        'complete-end': '#F4FBF6',
+        'dark-surface': '#0F1218',
+        'dark-surface-card': '#171B24',
+        'dark-on-surface': '#E8EAF0',
+        'dark-on-surface-secondary': '#9AA3B2',
+        'dark-outline': '#2A3040',
+        'dark-primary': '#8AB4F8',
+        'dark-on-primary': '#0F1218',
+        'dark-primary-soft': '#1E2B45',
+        'dark-on-primary-soft': '#8AB4F8',
+        'dark-warning-soft': '#2E2614',
+        'dark-on-warning-soft': '#FDD663',
+        'dark-danger-soft': '#2C1618',
+        'dark-on-danger-soft': '#F28B82',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'card': '12px',
+        'input': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-5': '20px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-10': '40px',
+        'space-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'progress-ring': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'progress-ring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'progress-ring': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <!-- Latar belakang layar Semua task yang diredupkan -->
+  <div class="min-h-[1024px] flex bg-surface pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar 260px -->
+    <aside class="w-[260px] flex-shrink-0 min-h-[1024px] bg-surface-card border-r border-outline flex flex-col justify-between p-space-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-space-6">
+        <div class="flex items-center gap-space-3 px-space-2 py-space-1">
+          <div class="w-9 h-9 rounded-DEFAULT bg-primary-soft flex items-center justify-center flex-shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 17.5H20" stroke="#1A73E8" stroke-width="1.5" stroke-linecap="round" opacity="0.35"></path>
+              <circle cx="18.5" cy="6.5" r="2.2" fill="#B06000"></circle>
+              <path d="M5.5 12.5L9.5 16.5L18.5 6.5" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Tuntas</span>
+        </div>
+
+        <nav class="flex flex-col gap-space-1">
+          <div class="w-full flex items-center justify-between px-space-3 py-space-2 rounded-sm text-on-surface-secondary font-label">
+            <span class="flex items-center gap-space-3">
+              <span class="material-symbols-rounded text-[20px]">today</span>
+              <span class="text-label-md" data-design-text-token="label-md">Hari ini</span>
+            </span>
+            <span class="text-label-sm tabular-nums" data-design-text-token="label-sm">4</span>
+          </div>
+
+          <div class="w-full flex items-center justify-between px-space-3 py-space-2 rounded-sm bg-primary-soft text-on-primary-soft font-label">
+            <span class="flex items-center gap-space-3">
+              <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">inbox</span>
+              <span class="text-label-lg" data-design-text-token="label-lg">Semua task</span>
+            </span>
+            <span class="text-label-sm tabular-nums" data-design-text-token="label-sm">8</span>
+          </div>
+        </nav>
+
+        <div class="flex flex-col gap-space-2 pt-space-4 border-t border-outline">
+          <p class="px-space-3 font-label text-label-sm text-on-surface-secondary uppercase tracking-wider" data-design-text-token="label-sm">Kategori</p>
+          <ul class="flex flex-col gap-space-1">
+            <li class="w-full flex items-center justify-between px-space-3 py-space-2 rounded-sm text-on-surface font-label">
+              <span class="flex items-center gap-space-3">
+                <span class="material-symbols-rounded text-[20px] text-primary">tag</span>
+                <span class="text-label-md" data-design-text-token="label-md">#Kuliah</span>
+              </span>
+              <span class="text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">2</span>
+            </li>
+            <li class="w-full flex items-center justify-between px-space-3 py-space-2 rounded-sm text-on-surface font-label">
+              <span class="flex items-center gap-space-3">
+                <span class="material-symbols-rounded text-[20px] text-warning">tag</span>
+                <span class="text-label-md" data-design-text-token="label-md">#Organisasi</span>
+              </span>
+              <span class="text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">1</span>
+            </li>
+            <li class="w-full flex items-center justify-between px-space-3 py-space-2 rounded-sm text-on-surface font-label">
+              <span class="flex items-center gap-space-3">
+                <span class="material-symbols-rounded text-[20px] text-success">tag</span>
+                <span class="text-label-md" data-design-text-token="label-md">#Pribadi</span>
+              </span>
+              <span class="text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">1</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-space-3 rounded-DEFAULT bg-surface border border-outline flex items-center gap-space-3">
+        <div class="w-8 h-8 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center flex-shrink-0 font-headline text-label-lg" data-design-text-token="label-lg">
+          RA
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Raka Pratama</p>
+          <p class="font-body text-caption text-on-surface-secondary truncate" data-design-text-token="caption">Teknik Informatika, Smt 5</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Konten Semua task di balik backdrop -->
+    <div class="flex-1 min-w-0 py-space-10 px-space-8 flex justify-center">
+      <div class="w-full max-w-[720px] flex flex-col gap-space-5">
+        <div class="flex items-center justify-between gap-space-4">
+          <p class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Semua task</p>
+          <span class="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-2 rounded-sm bg-surface-card border border-outline text-on-surface font-label">
+            <span class="material-symbols-rounded text-[20px]">add</span>
+            <span class="text-label-lg" data-design-text-token="label-lg">Tambah task</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-space-2 border-b border-outline pb-space-3">
+          <span class="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-full bg-primary-soft text-on-primary-soft font-label">
+            <span class="text-label-md" data-design-text-token="label-md">Semua</span>
+            <span class="text-label-sm tabular-nums" data-design-text-token="label-sm">4</span>
+          </span>
+          <span class="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-full text-on-surface-secondary font-label">
+            <span class="text-label-md" data-design-text-token="label-md">Aktif</span>
+            <span class="text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+          </span>
+          <span class="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-full text-on-surface-secondary font-label">
+            <span class="text-label-md" data-design-text-token="label-md">Selesai</span>
+            <span class="text-label-sm tabular-nums" data-design-text-token="label-sm">1</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-space-2">
+          <div class="bg-surface-card border border-primary rounded-card p-space-4 flex items-center gap-space-3">
+            <span class="w-5 h-5 rounded-full border-2 border-primary flex-shrink-0"></span>
+            <div class="flex-1">
+              <p class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Laporan PKK</p>
+              <div class="flex items-center gap-space-2 mt-space-2">
+                <span class="px-space-3 py-space-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm" data-design-text-token="label-sm">#Kuliah</span>
+                <span class="px-space-3 py-space-1 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm" data-design-text-token="label-sm">Tinggi</span>
+                <span class="px-space-3 py-space-1 rounded-full bg-surface border border-outline text-on-surface-secondary font-label text-label-sm" data-design-text-token="label-sm">Besok</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface-card border border-outline border-l-4 border-l-danger rounded-card p-space-4 flex items-center gap-space-3">
+            <span class="w-5 h-5 rounded-full border-2 border-danger flex-shrink-0"></span>
+            <div class="flex-1">
+              <p class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Kumpulkan absensi panitia</p>
+            </div>
+          </div>
+
+          <div class="bg-surface-card border border-outline rounded-card p-space-4 flex items-center gap-space-3">
+            <span class="w-5 h-5 rounded-full border-2 border-on-surface-secondary flex-shrink-0"></span>
+            <div class="flex-1">
+              <p class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Baca materi Basis Data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop peredup layar -->
+  <div class="fixed inset-0 bg-on-surface/35 z-10" aria-hidden="true"></div>
+
+  <!-- Drawer kanan 400px "Detail task" -->
+  <aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="fixed inset-y-0 right-0 w-[400px] min-h-[1024px] bg-surface-card border-l border-outline z-20 flex flex-col justify-between shadow-[0_12px_32px_-8px_rgba(31,36,48,0.16)]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Header Drawer -->
+    <header class="px-space-6 py-space-4 border-b border-outline flex items-center justify-between gap-space-3">
+      <h1 id="drawer-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Detail task</h1>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tutup detail task" class="w-8 h-8 rounded-sm inline-flex items-center justify-center text-on-surface-secondary hover:bg-surface hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-rounded text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <!-- Isi Drawer -->
+    <div class="flex-1 overflow-y-auto px-space-6 py-space-5 flex flex-col gap-space-5">
+
+      <!-- Kotak centang + judul "Laporan PKK" yang bisa diedit -->
+      <div class="flex items-center gap-space-3">
+        <button type="button" aria-label="Tandai Laporan PKK selesai" aria-pressed="false" class="w-6 h-6 rounded-full border-2 border-primary flex-shrink-0 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change"></button>
+        <input type="text" value="Laporan PKK" aria-label="Judul task" class="w-full rounded-sm border border-transparent hover:border-outline focus:border-primary focus:ring-2 focus:ring-primary-soft bg-transparent px-space-2 py-space-1 font-headline text-headline-md text-on-surface focus:outline-none transition-colors duration-state-change ease-state-change">
+      </div>
+
+      <!-- Catatan dengan penghitung 0/500 -->
+      <div class="flex flex-col gap-space-2">
+        <div class="flex items-center justify-between">
+          <label for="task-notes" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Catatan</label>
+          <span id="notes-counter" class="font-body text-caption text-on-surface-secondary tabular-nums" data-design-text-token="caption">0/500</span>
+        </div>
+        <textarea id="task-notes" rows="4" maxlength="500" oninput="updateNotesCounter(this)" placeholder="Tambahkan catatan, tautan referensi, atau langkah pengerjaan..." class="w-full rounded-input bg-surface-card border border-outline px-space-3 py-space-2 font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none resize-none transition-colors duration-state-change ease-state-change"></textarea>
+      </div>
+
+      <!-- Tenggat -->
+      <div class="flex flex-col gap-space-2">
+        <label for="task-due" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Tenggat</label>
+        <div class="relative flex items-center bg-surface-card border border-outline rounded-input px-space-3 py-space-2 focus-within:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-rounded text-[20px] text-on-surface-secondary mr-space-2 flex-shrink-0" aria-hidden="true">event</span>
+          <input id="task-due" type="text" value="Besok, 17 Des 2026" class="w-full border-0 p-0 bg-transparent font-body text-body-md text-on-surface focus:ring-0 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Prioritas (Rendah, Sedang, Tinggi dengan ikon) -->
+      <div class="flex flex-col gap-space-2">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Prioritas</span>
+        <div role="radiogroup" aria-label="Pilih prioritas" class="grid grid-cols-3 gap-space-2">
+          <button type="button" role="radio" aria-checked="false" onclick="selectPriority(this, &#39;rendah&#39;)" class="inline-flex items-center justify-center gap-space-1 px-space-3 py-space-2 rounded-sm bg-surface-card border border-outline text-on-surface-secondary font-label hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">arrow_downward</span>
+            <span class="text-label-sm" data-design-text-token="label-sm">Rendah</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" onclick="selectPriority(this, &#39;sedang&#39;)" class="inline-flex items-center justify-center gap-space-1 px-space-3 py-space-2 rounded-sm bg-surface-card border border-outline text-on-surface-secondary font-label hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">remove</span>
+            <span class="text-label-sm" data-design-text-token="label-sm">Sedang</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="true" onclick="selectPriority(this, &#39;tinggi&#39;)" class="inline-flex items-center justify-center gap-space-1 px-space-3 py-space-2 rounded-sm bg-warning-soft border border-warning text-on-warning-soft font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">priority_high</span>
+            <span class="text-label-sm" data-design-text-token="label-sm">Tinggi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kategori -->
+      <div class="flex flex-col gap-space-2">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kategori</span>
+        <div role="radiogroup" aria-label="Pilih kategori" class="flex flex-wrap items-center gap-space-2">
+          <button type="button" role="radio" aria-checked="true" class="inline-flex items-center gap-space-1 px-space-3 py-space-1 rounded-full bg-primary-soft border border-primary text-on-primary-soft font-label">
+            <span class="material-symbols-rounded text-[16px]" aria-hidden="true">tag</span>
+            <span class="text-label-sm" data-design-text-token="label-sm">Kuliah</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" class="inline-flex items-center gap-space-1 px-space-3 py-space-1 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label hover:bg-surface">
+            <span class="material-symbols-rounded text-[16px]" aria-hidden="true">tag</span>
+            <span class="text-label-sm" data-design-text-token="label-sm">Organisasi</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" class="inline-flex items-center gap-space-1 px-space-3 py-space-1 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label hover:bg-surface">
+            <span class="material-symbols-rounded text-[16px]" aria-hidden="true">tag</span>
+            <span class="text-label-sm" data-design-text-token="label-sm">Pribadi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Info "Dibuat" dan "Diubah" -->
+      <div class="rounded-DEFAULT bg-surface border border-outline p-space-3 flex flex-col gap-space-1">
+        <div class="flex items-center justify-between">
+          <span class="font-body text-caption text-on-surface-secondary" data-design-text-token="caption">Dibuat</span>
+          <span class="font-body text-caption text-on-surface tabular-nums" data-design-text-token="caption">15 Des 2026, 09:15</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-caption text-on-surface-secondary" data-design-text-token="caption">Diubah</span>
+          <span class="font-body text-caption text-on-surface tabular-nums" data-design-text-token="caption">Hari ini, 08:30</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer Drawer: "Hapus" bergaya bahaya, "Batal", tombol primer "Simpan" -->
+    <footer class="px-space-6 py-space-4 border-t border-outline bg-surface-card flex items-center justify-between gap-space-3">
+      <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-space-1 px-space-3 py-space-2 rounded-sm bg-danger-soft text-on-danger-soft font-label hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-rounded text-[18px]" aria-hidden="true">delete</span>
+        <span class="text-label-md" data-design-text-token="label-md">Hapus</span>
+      </button>
+
+      <div class="flex items-center gap-space-2">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-space-4 py-space-2 rounded-sm bg-surface-card border border-outline text-on-surface font-label hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <span class="text-label-md" data-design-text-token="label-md">Batal</span>
+        </button>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-space-4 py-space-2 rounded-sm bg-primary text-on-primary font-label hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-opacity duration-state-change ease-state-change">
+          <span class="text-label-lg" data-design-text-token="label-lg">Simpan</span>
+        </button>
+      </div>
+    </footer>
+  </aside>
+
+  <script>
+    function updateNotesCounter(textarea) {
+      var counter = document.getElementById('notes-counter');
+      if (counter) {
+        counter.textContent = textarea.value.length + '/500';
+      }
+    }
+
+    function selectPriority(btn) {
+      var group = btn.parentElement;
+      var buttons = group.querySelectorAll('[role="radio"]');
+      buttons.forEach(function(item) {
+        item.setAttribute('aria-checked', 'false');
+        item.className = 'inline-flex items-center justify-center gap-space-1 px-space-3 py-space-2 rounded-sm bg-surface-card border border-outline text-on-surface-secondary font-label hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change';
+      });
+      btn.setAttribute('aria-checked', 'true');
+      btn.className = 'inline-flex items-center justify-center gap-space-1 px-space-3 py-space-2 rounded-sm bg-warning-soft border border-warning text-on-warning-soft font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning transition-colors duration-state-change ease-state-change';
+    }
+  </script>
+
+
+
+</body></html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minggu Ini (Mobile), Tuntas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F6F8FC',
+        'surface-card': '#FFFFFF',
+        'on-surface': '#1F2430',
+        'on-surface-secondary': '#5F6877',
+        'outline': '#E3E6EE',
+        'primary': '#1A73E8',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F0FE',
+        'on-primary-soft': '#004493',
+        'success': '#1E8E3E',
+        'on-success': '#101010',
+        'success-soft': '#E6F4EA',
+        'on-success-soft': '#137333',
+        'warning': '#B06000',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF7E0',
+        'on-warning-soft': '#AB5E00',
+        'danger': '#D93025',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FCE8E6',
+        'on-danger-soft': '#B31412',
+        'morning-start': '#E8F0FE',
+        'morning-end': '#F6F9FF',
+        'warm-start': '#FEF7E0',
+        'warm-end': '#FFFDF5',
+        'complete-start': '#E6F4EA',
+        'complete-end': '#F4FBF6',
+        'dark-surface': '#0F1218',
+        'dark-surface-card': '#171B24',
+        'dark-on-surface': '#E8EAF0',
+        'dark-on-surface-secondary': '#9AA3B2',
+        'dark-outline': '#2A3040',
+        'dark-primary': '#8AB4F8',
+        'dark-on-primary': '#0F1218',
+        'dark-primary-soft': '#1E2B45',
+        'dark-on-primary-soft': '#8AB4F8',
+        'dark-warning-soft': '#2E2614',
+        'dark-on-warning-soft': '#FDD663',
+        'dark-danger-soft': '#2C1618',
+        'dark-on-danger-soft': '#F28B82',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'card': '12px',
+        'input': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-5': '20px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-10': '40px',
+        'space-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'progress-ring': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'progress-ring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'progress-ring': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
+
+  <div class="min-h-[884px] flex flex-col bg-surface max-w-[360px] mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header Aplikasi Mobile -->
+    <header class="px-space-4 py-space-3 flex items-center justify-between gap-space-2">
+      <div class="flex items-center gap-space-2 flex-shrink-0">
+        <div class="w-8 h-8 rounded-DEFAULT bg-primary-soft flex items-center justify-center flex-shrink-0" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 17.5H20" stroke="#1A73E8" stroke-width="1.5" stroke-linecap="round" opacity="0.35"></path>
+            <circle cx="18.5" cy="6.5" r="2.2" fill="#B06000"></circle>
+            <path d="M5.5 12.5L9.5 16.5L18.5 6.5" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Tuntas</span>
+      </div>
+      <button type="button" aria-label="Ubah tema: Terang / Gelap / Sistem" class="min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface font-label inline-flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span class="material-symbols-rounded text-[16px] text-primary" aria-hidden="true">light_mode</span>
+        <span class="text-caption whitespace-nowrap" data-design-text-token="caption">Terang / Gelap / Sistem</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-space-4 pb-24 flex flex-col gap-space-4">
+
+      <!-- Judul & Radar Beban -->
+      <section class="flex flex-col gap-space-3">
+        <div class="flex items-center justify-between gap-space-2">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Minggu Ini</h1>
+          <span class="font-caption text-caption text-on-surface-secondary tabular-nums" data-design-text-token="caption">14 Des, 20 Des</span>
+        </div>
+
+        <div class="bg-surface-card border border-outline rounded-card px-space-4 py-space-3 flex items-center justify-between gap-space-2">
+          <div class="flex items-center gap-space-1 flex-shrink-0">
+            <span class="material-symbols-rounded text-[18px] text-on-primary-soft" aria-hidden="true">radar</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Radar Beban</span>
+          </div>
+          <div class="flex items-end gap-space-2" role="img" aria-label="Radar beban 7 hari">
+            <div class="flex flex-col items-center gap-space-1">
+              <div class="h-4 flex items-center justify-center"><span class="w-2.5 h-2.5 rounded-full bg-on-surface-secondary block"></span></div>
+              <span class="font-caption text-caption text-on-surface-secondary" data-design-text-token="caption">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-space-1">
+              <div class="h-4 flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-on-surface-secondary block"></span></div>
+              <span class="font-caption text-caption text-on-surface-secondary" data-design-text-token="caption">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-space-1">
+              <div class="h-4 flex items-center justify-center"><span class="w-4 h-4 rounded-full bg-primary block"></span></div>
+              <span class="font-label text-label-sm text-on-primary-soft" data-design-text-token="label-sm">R</span>
+            </div>
+            <div class="flex flex-col items-center gap-space-1">
+              <div class="h-4 flex items-center justify-center"><span class="w-2.5 h-2.5 rounded-full bg-on-surface-secondary block"></span></div>
+              <span class="font-caption text-caption text-on-surface-secondary" data-design-text-token="caption">K</span>
+            </div>
+            <div class="flex flex-col items-center gap-space-1">
+              <div class="h-4 flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-on-surface-secondary block"></span></div>
+              <span class="font-caption text-caption text-on-surface-secondary" data-design-text-token="caption">J</span>
+            </div>
+            <div class="flex flex-col items-center gap-space-1">
+              <div class="h-4 flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-on-surface-secondary block"></span></div>
+              <span class="font-caption text-caption text-on-surface-secondary" data-design-text-token="caption">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-space-1">
+              <div class="h-4 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-outline block"></span></div>
+              <span class="font-caption text-caption text-on-surface-secondary" data-design-text-token="caption">M</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pemilih Hari Horizontal Dapat Digulir -->
+      <div role="tablist" aria-label="Pilih hari dalam seminggu" class="flex items-center gap-space-2 overflow-x-auto pb-space-1">
+        <button role="tab" type="button" aria-selected="false" data-day="sen" onclick="selectDay(&#39;sen&#39;)" class="min-w-[44px] min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label flex-shrink-0 flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="text-label-sm" data-design-text-token="label-sm">Sen</span>
+        </button>
+        <button role="tab" type="button" aria-selected="false" data-day="sel" onclick="selectDay(&#39;sel&#39;)" class="min-w-[44px] min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label flex-shrink-0 flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="text-label-sm" data-design-text-token="label-sm">Sel</span>
+        </button>
+        <button role="tab" type="button" aria-selected="true" data-day="rab" onclick="selectDay(&#39;rab&#39;)" class="min-w-[44px] min-h-[44px] px-space-3 rounded-full bg-primary-soft text-on-primary-soft border border-primary font-label flex-shrink-0 flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="text-label-sm" data-design-text-token="label-sm">Rab</span>
+        </button>
+        <button role="tab" type="button" aria-selected="false" data-day="kam" onclick="selectDay(&#39;kam&#39;)" class="min-w-[44px] min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label flex-shrink-0 flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="text-label-sm" data-design-text-token="label-sm">Kam</span>
+        </button>
+        <button role="tab" type="button" aria-selected="false" data-day="jum" onclick="selectDay(&#39;jum&#39;)" class="min-w-[44px] min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label flex-shrink-0 flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="text-label-sm" data-design-text-token="label-sm">Jum</span>
+        </button>
+        <button role="tab" type="button" aria-selected="false" data-day="sab" onclick="selectDay(&#39;sab&#39;)" class="min-w-[44px] min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label flex-shrink-0 flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="text-label-sm" data-design-text-token="label-sm">Sab</span>
+        </button>
+        <button role="tab" type="button" aria-selected="false" data-day="min" onclick="selectDay(&#39;min&#39;)" class="min-w-[44px] min-h-[44px] px-space-3 rounded-full bg-surface-card border border-outline text-on-surface-secondary font-label flex-shrink-0 flex items-center gap-space-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="text-label-sm" data-design-text-token="label-sm">Min</span>
+        </button>
+      </div>
+
+      <!-- Daftar Task Satu Hari (Rabu, 16 Des) -->
+      <section aria-label="Task hari Rabu" class="flex flex-col gap-space-3">
+        <div class="flex items-center justify-between px-space-1">
+          <h2 id="selected-day-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Rabu, 16 Des</h2>
+          <span class="px-space-3 py-space-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3 task</span>
+        </div>
+
+        <article class="bg-surface-card border border-primary rounded-card p-space-4 flex flex-col gap-space-2">
+          <div class="flex items-center justify-between gap-space-2">
+            <div class="flex items-center gap-space-2 min-w-0 flex-1">
+              <button type="button" aria-label="Tandai Laporan PKK selesai" class="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <span class="w-5 h-5 rounded-full border-2 border-primary block"></span>
+              </button>
+              <h3 class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Laporan PKK</h3>
+            </div>
+            <span class="material-symbols-rounded text-[20px] text-on-warning-soft flex-shrink-0" aria-label="Prioritas tinggi">priority_high</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-2 pl-space-2">
+            <span class="px-space-3 py-space-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm" data-design-text-token="label-sm">Kuliah</span>
+            <span class="px-space-3 py-space-1 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm" data-design-text-token="label-sm">Tinggi</span>
+          </div>
+        </article>
+
+        <article class="bg-surface-card border border-outline rounded-card p-space-4 flex flex-col gap-space-2">
+          <div class="flex items-center justify-between gap-space-2">
+            <div class="flex items-center gap-space-2 min-w-0 flex-1">
+              <button type="button" aria-label="Tandai Baca materi Basis Data selesai" class="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <span class="w-5 h-5 rounded-full border-2 border-on-surface-secondary block"></span>
+              </button>
+              <h3 class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Baca materi Basis Data</h3>
+            </div>
+            <span class="material-symbols-rounded text-[20px] text-on-surface-secondary flex-shrink-0" aria-label="Prioritas sedang">remove</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-2 pl-space-2">
+            <span class="px-space-3 py-space-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm" data-design-text-token="label-sm">Kuliah</span>
+            <span class="px-space-3 py-space-1 rounded-full bg-surface border border-outline text-on-surface-secondary font-label text-label-sm" data-design-text-token="label-sm">Sedang</span>
+          </div>
+        </article>
+
+        <article class="bg-surface-card border border-outline rounded-card p-space-4 flex flex-col gap-space-2">
+          <div class="flex items-center justify-between gap-space-2">
+            <div class="flex items-center gap-space-2 min-w-0 flex-1">
+              <button type="button" aria-label="Tandai Kumpulkan absensi panitia selesai" class="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <span class="w-5 h-5 rounded-full border-2 border-danger block"></span>
+              </button>
+              <h3 class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Kumpulkan absensi panitia</h3>
+            </div>
+            <span class="material-symbols-rounded text-[20px] text-on-danger-soft flex-shrink-0" aria-label="Prioritas tinggi">priority_high</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-2 pl-space-2">
+            <span class="px-space-3 py-space-1 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm" data-design-text-token="label-sm">Organisasi</span>
+            <span class="px-space-3 py-space-1 rounded-full bg-danger-soft text-on-danger-soft font-label text-label-sm" data-design-text-token="label-sm">Terlambat</span>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Navigasi Bawah (Hari ini, Semua task, Minggu, Pengaturan) -->
+    <nav aria-label="Navigasi bawah" class="fixed bottom-0 inset-x-0 max-w-[360px] mx-auto bg-surface-card border-t border-outline grid grid-cols-4 z-20">
+      <button type="button" class="min-h-[56px] px-space-1 flex flex-col items-center justify-center gap-space-1 text-on-surface-secondary hover:text-on-surface font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span class="material-symbols-rounded text-[20px]" aria-hidden="true">today</span>
+        <span class="text-caption whitespace-nowrap" data-design-text-token="caption">Hari ini</span>
+      </button>
+      <button type="button" class="min-h-[56px] px-space-1 flex flex-col items-center justify-center gap-space-1 text-on-surface-secondary hover:text-on-surface font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span class="material-symbols-rounded text-[20px]" aria-hidden="true">inbox</span>
+        <span class="text-caption whitespace-nowrap" data-design-text-token="caption">Semua task</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-[56px] px-space-1 flex flex-col items-center justify-center gap-space-1 text-on-primary-soft bg-primary-soft font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">date_range</span>
+        <span class="text-caption whitespace-nowrap" data-design-text-token="caption">Minggu</span>
+      </button>
+      <button type="button" class="min-h-[56px] px-space-1 flex flex-col items-center justify-center gap-space-1 text-on-surface-secondary hover:text-on-surface font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span class="material-symbols-rounded text-[20px]" aria-hidden="true">settings</span>
+        <span class="text-caption whitespace-nowrap" data-design-text-token="caption">Pengaturan</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    function selectDay(dayKey) {
+      var labels = {
+        sen: 'Senin, 14 Des',
+        sel: 'Selasa, 15 Des',
+        rab: 'Rabu, 16 Des',
+        kam: 'Kamis, 17 Des',
+        jum: 'Jumat, 18 Des',
+        sab: 'Sabtu, 19 Des',
+        min: 'Minggu, 20 Des'
+      };
+      var tabs = document.querySelectorAll('[data-day]');
+      tabs.forEach(function(tab) {
+        var active = tab.getAttribute('data-day') === dayKey;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          tab.classList.add('bg-primary-soft', 'text-on-primary-soft', 'border-primary');
+          tab.classList.remove('bg-surface-card', 'text-on-surface-secondary', 'border-outline');
+        } else {
+          tab.classList.remove('bg-primary-soft', 'text-on-primary-soft', 'border-primary');
+          tab.classList.add('bg-surface-card', 'text-on-surface-secondary', 'border-outline');
+        }
+      });
+      var title = document.getElementById('selected-day-title');
+      if (title && labels[dayKey]) {
+        title.textContent = labels[dayKey];
+      }
+    }
+  </script>
+
+
+
+</body></html>
