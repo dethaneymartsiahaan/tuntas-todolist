@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from './Icon.jsx';
 
 function getFocusable(container) {
@@ -18,6 +19,9 @@ export function Modal({ open, title, onClose, children, footer, variant = 'modal
   useEffect(() => {
     if (!open) return;
     lastFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const focusables = getFocusable(panelRef.current);
     (focusables[0] || panelRef.current)?.focus?.();
 
@@ -47,6 +51,7 @@ export function Modal({ open, title, onClose, children, footer, variant = 'modal
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
       const prev = lastFocusRef.current;
       if (prev && typeof prev.focus === 'function') prev.focus();
     };
@@ -59,7 +64,7 @@ export function Modal({ open, title, onClose, children, footer, variant = 'modal
   const overlayClass = isSheet ? 'overlay bottom' : isDrawer ? 'overlay drawer-overlay' : 'overlay';
   const panelClass = isSheet ? 'sheet' : isDrawer ? 'drawer' : 'modal';
 
-  return (
+  const content = (
     <div
       className={overlayClass}
       role="presentation"
@@ -80,4 +85,7 @@ export function Modal({ open, title, onClose, children, footer, variant = 'modal
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return content;
+  return createPortal(content, document.body);
 }

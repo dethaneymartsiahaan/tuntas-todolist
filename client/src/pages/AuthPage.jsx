@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Icon } from '../components/ui/Icon.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { cn } from '../lib/cn.js';
 
@@ -173,9 +172,7 @@ export function AuthPage() {
       <div className={cn('auth-shell', isRegister && 'is-register')}>
         <div className="auth-panel form-panel">
           <div className="auth-brand">
-            <span className="brand-mark" aria-hidden="true">
-              <Icon name="check" size={20} />
-            </span>
+            <img src="/logo-tuntas.png" alt="Logo Tuntas" className="brand-logo" />
             <span className="brand-text">Tuntas</span>
           </div>
 

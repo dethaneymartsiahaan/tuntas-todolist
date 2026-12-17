@@ -98,9 +98,7 @@ export function AppShell() {
     <div className="app-shell">
       <aside className="sidebar" aria-label="Menu samping">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <Icon name="check" size={20} />
-          </span>
+          <img src="/logo-tuntas.png" alt="Logo Tuntas" className="brand-logo" />
           <span className="brand-text">Tuntas</span>
         </div>
 
@@ -165,6 +163,7 @@ export function AppShell() {
       <div className="main-area">
         <div className="page-top">
           <div className="breadcrumb" aria-label="Lokasi halaman">
+            <img src="/logo-tuntas.png" alt="Logo Tuntas" className="brand-logo-sm" />
             <span>Tuntas</span>
             <span aria-hidden="true">/</span>
             <strong>{currentLabel}</strong>

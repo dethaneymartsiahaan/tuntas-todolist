@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { Icon } from '../components/ui/Icon.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 
 export function Login() {
@@ -35,9 +34,7 @@ export function Login() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-brand">
-          <span className="brand-mark" aria-hidden="true">
-            <Icon name="check" size={20} />
-          </span>
+          <img src="/logo-tuntas.png" alt="Logo Tuntas" className="brand-logo" />
           <span className="brand-text">Tuntas</span>
         </div>
         <h1 className="auth-title">Masuk</h1>
