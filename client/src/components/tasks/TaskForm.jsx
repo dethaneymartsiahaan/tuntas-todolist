@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Button } from '../ui/Button.jsx';
 import { CATEGORIES, PRIORITIES } from '../../lib/format.js';
 
@@ -118,20 +118,30 @@ export function TaskForm({ initialValues, onSubmit, onCancel, submitLabel = 'Sim
 
       <div className="field">
         <label className="field-label" htmlFor="task-category">Kategori</label>
+        <div className="category-pills" role="group" aria-label="Pilih kategori cepat">
+          {CATEGORIES.map((category) => {
+            const isSelected = values.category.trim().toLowerCase() === category.toLowerCase();
+            return (
+              <button
+                key={category}
+                type="button"
+                className={`category-pill category-pill-${category.toLowerCase()}${isSelected ? ' is-selected' : ''}`}
+                aria-pressed={isSelected}
+                onClick={() => setField('category', isSelected ? '' : category)}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
         <input
           id="task-category"
           className="input"
-          list="category-options"
           value={values.category}
           onChange={(e) => setField('category', e.target.value)}
           maxLength={30}
-          placeholder="Kuliah, Organisasi, Pribadi"
+          placeholder="Atau ketik kategori lain..."
         />
-        <datalist id="category-options">
-          {CATEGORIES.map((category) => (
-            <option key={category} value={category} />
-          ))}
-        </datalist>
       </div>
 
       <div className="modal-footer" style={{ padding: 0, marginTop: 8 }}>

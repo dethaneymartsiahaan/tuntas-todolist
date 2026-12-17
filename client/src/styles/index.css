@@ -573,7 +573,7 @@ textarea {
   max-width: var(--content-max);
   min-width: 0;
   margin: 0 auto;
-  padding: 16px 12px calc(var(--bottom-nav-height) + 84px);
+  padding: 14px 12px calc(var(--bottom-nav-height) + 104px + env(safe-area-inset-bottom));
 }
 
 .bottom-nav {
@@ -617,8 +617,8 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .eyebrow {
@@ -633,21 +633,21 @@ textarea {
 }
 
 .page-title {
-  margin: 6px 0 6px;
-  font-size: 28px;
-  letter-spacing: -0.5px;
+  margin: 4px 0;
+  font-size: 24px;
+  letter-spacing: -0.45px;
 }
 
 .page-subtitle {
   color: var(--muted-foreground);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 16px;
   align-items: start;
 }
 
@@ -655,7 +655,7 @@ textarea {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
 }
 
 .insights {
@@ -751,7 +751,7 @@ textarea {
 }
 
 .quick-add {
-  padding: 12px;
+  padding: 12px 14px;
 }
 
 .quick-add:focus-within {
@@ -762,7 +762,7 @@ textarea {
 .quick-add-row {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -1009,7 +1009,7 @@ textarea {
 .task-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .task-item {
@@ -1017,12 +1017,12 @@ textarea {
   grid-template-columns: 44px minmax(0, 1fr);
   grid-template-rows: auto auto;
   column-gap: 8px;
-  row-gap: 6px;
+  row-gap: 4px;
   align-items: start;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--card);
@@ -1094,15 +1094,15 @@ textarea {
   width: 100%;
   min-width: 0;
   text-align: left;
-  padding: 8px 4px;
+  padding: 4px 2px;
   border-radius: 8px;
 }
 
 .task-title {
   display: block;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--foreground);
   word-break: break-word;
 }
@@ -1212,7 +1212,7 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 16px;
   text-align: center;
-  padding: 22px 18px 0;
+  padding: 16px 14px 0;
   box-shadow: var(--shadow-soft);
   background-image: radial-gradient(ellipse at 50% 18%, var(--accent), transparent 68%);
 }
@@ -1231,9 +1231,9 @@ textarea {
 
 .progress-ring {
   position: relative;
-  width: 148px;
-  height: 148px;
-  margin: 14px auto 8px;
+  width: 124px;
+  height: 124px;
+  margin: 10px auto 6px;
 }
 
 .progress-ring svg {
@@ -1271,14 +1271,14 @@ textarea {
 
 .progress-ring-center strong {
   font-family: var(--font-display);
-  font-size: 38px;
+  font-size: 32px;
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -1.4px;
+  letter-spacing: -1.2px;
 }
 
 .progress-ring-center small {
-  font-size: 18px;
+  font-size: 16px;
   color: var(--muted-foreground);
   margin-left: 2px;
 }
@@ -1290,21 +1290,21 @@ textarea {
 }
 
 .progress-card-title {
-  font-size: 18px;
-  margin: 8px 0 4px;
+  font-size: 16px;
+  margin: 6px 0 2px;
 }
 
 .progress-card-desc {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--muted-foreground);
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .progress-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-top: 1px solid var(--border);
-  padding: 14px 0;
+  padding: 10px 0;
 }
 
 .progress-stats > div {
@@ -1434,7 +1434,7 @@ textarea {
   );
   border: 1px solid color-mix(in oklch, var(--warning) 18%, var(--border));
   border-radius: 14px;
-  padding: 18px;
+  padding: 14px;
 }
 
 .gentle-note-label {
@@ -1450,9 +1450,9 @@ textarea {
 
 .gentle-note p {
   font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.5;
-  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 6px;
   color: var(--foreground);
 }
 
@@ -1817,12 +1817,92 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 360px) {
+  .form-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.form-row .field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.form-row .input[type='date'],
+.form-row .select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  line-height: 42px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.form-row .select {
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+}
+
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.category-pill:hover {
+  border-color: var(--primary);
+}
+
+.category-pill.is-selected {
+  font-weight: 600;
+  border-color: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.category-pill-kuliah.is-selected {
+  background: var(--accent);
+  color: var(--primary);
+}
+
+.category-pill-organisasi.is-selected {
+  background: var(--organisasi-soft);
+  color: var(--organisasi);
+}
+
+.category-pill-pribadi.is-selected {
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 /* State UI: Empty, Error, Skeleton, Toast */
@@ -2447,6 +2527,18 @@ textarea {
     letter-spacing: -0.9px;
   }
 
+  .page-subtitle {
+    font-size: 14px;
+  }
+
+  .dashboard-grid {
+    gap: 24px;
+  }
+
+  .task-column {
+    gap: 24px;
+  }
+
   .quick-add {
     padding: 14px 16px;
   }
@@ -2454,6 +2546,61 @@ textarea {
   .quick-add-row {
     flex-direction: row;
     align-items: flex-start;
+    gap: 12px;
+  }
+
+  .progress-card {
+    padding: 22px 18px 0;
+  }
+
+  .progress-ring {
+    width: 148px;
+    height: 148px;
+    margin: 14px auto 8px;
+  }
+
+  .progress-ring-center strong {
+    font-size: 38px;
+  }
+
+  .progress-ring-center small {
+    font-size: 18px;
+  }
+
+  .progress-card-title {
+    font-size: 18px;
+    margin: 8px 0 4px;
+  }
+
+  .progress-card-desc {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+
+  .progress-stats {
+    padding: 14px 0;
+  }
+
+  .gentle-note {
+    padding: 18px;
+  }
+
+  .gentle-note p {
+    font-size: 16px;
+    margin-top: 10px;
+  }
+
+  .task-list {
+    gap: 10px;
+  }
+
+  .task-title-button {
+    padding: 8px 4px;
+  }
+
+  .task-title {
+    font-size: 14px;
+    line-height: 1.4;
   }
 
   .quick-add-actions {
