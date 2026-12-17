@@ -27,14 +27,6 @@ export function Today() {
   const overdueQuery = useTasks({ status: 'active', sort: 'dueDate', dir: 'asc', limit: 100, page: 1 });
   const todayQuery = useTasks({ status: 'all', sort: 'createdAt', dir: 'desc', limit: 100, page: 1 });
 
-  const overdueTasks = useMemo(
-    () => (overdueQuery.data?.data ?? []).filter((task) => task.dueDate && task.dueDate < today),
-    [overdueQuery.data, today],
-  );
-  const todayTasks = useMemo(
-    () => (todayQuery.data?.data ?? []).filter((task) => task.dueDate === today),
-    [todayQuery.data, today],
-  );
   const focusTask = useMemo(() => {
     const all = [...(overdueQuery.data?.data ?? []), ...(todayQuery.data?.data ?? [])];
     const seen = new Set();
@@ -44,8 +36,18 @@ export function Today() {
       seen.add(t.id);
       merged.push(t);
     }
-    return merged.find((t) => t.isFocus) || null;
+    return merged.find((t) => t.isFocus && !t.done) || null;
   }, [overdueQuery.data, todayQuery.data]);
+  const overdueTasks = useMemo(() => {
+    const list = (overdueQuery.data?.data ?? []).filter((task) => task.dueDate && task.dueDate < today && !task.done);
+    if (focusTask) return list.filter((t) => t.id !== focusTask.id);
+    return list;
+  }, [overdueQuery.data, today, focusTask]);
+  const todayTasks = useMemo(() => {
+    const list = (todayQuery.data?.data ?? []).filter((task) => task.dueDate === today);
+    if (focusTask) return list.filter((t) => t.id !== focusTask.id);
+    return list;
+  }, [todayQuery.data, today, focusTask]);
 
   const isLoading = overdueQuery.isLoading || todayQuery.isLoading;
   const error = overdueQuery.error || todayQuery.error;
@@ -60,7 +62,10 @@ export function Today() {
   };
 
   const handleToggle = async (task) => {
-    await update.mutateAsync({ id: task.id, patch: { done: !task.done } });
+    const nextDone = !task.done;
+    const patch = { done: nextDone };
+    if (nextDone && task.isFocus) patch.isFocus = false;
+    await update.mutateAsync({ id: task.id, patch });
   };
 
   const handleEditTitle = async (task, title) => {

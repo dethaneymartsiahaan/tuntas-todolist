@@ -234,4 +234,32 @@ describe('Tasks API', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('BAD_REQUEST');
   });
+
+  it('menjaga isFocus eksklusif saat POST dan PATCH', async () => {
+    const first = await request(context.app).post('/api/v1/tasks').send({ title: 'Fokus A', isFocus: true });
+    expect(first.status).toBe(201);
+    expect(first.body.data.isFocus).toBe(true);
+
+    const second = await request(context.app).post('/api/v1/tasks').send({ title: 'Fokus B', isFocus: true });
+    expect(second.status).toBe(201);
+    expect(second.body.data.isFocus).toBe(true);
+
+    const listAfterCreate = await request(context.app).get('/api/v1/tasks');
+    const aAfterCreate = listAfterCreate.body.data.find((t) => t.id === first.body.data.id);
+    const bAfterCreate = listAfterCreate.body.data.find((t) => t.id === second.body.data.id);
+    expect(aAfterCreate.isFocus).toBe(false);
+    expect(bAfterCreate.isFocus).toBe(true);
+
+    const patchA = await request(context.app)
+      .patch(`/api/v1/tasks/${first.body.data.id}`)
+      .send({ isFocus: true });
+    expect(patchA.status).toBe(200);
+    expect(patchA.body.data.isFocus).toBe(true);
+
+    const listAfterPatch = await request(context.app).get('/api/v1/tasks');
+    const aAfterPatch = listAfterPatch.body.data.find((t) => t.id === first.body.data.id);
+    const bAfterPatch = listAfterPatch.body.data.find((t) => t.id === second.body.data.id);
+    expect(aAfterPatch.isFocus).toBe(true);
+    expect(bAfterPatch.isFocus).toBe(false);
+  });
 });

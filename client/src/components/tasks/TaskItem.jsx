@@ -170,7 +170,7 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
             aria-label={task.isFocus ? `Lepas fokus dari ${task.title}` : `Jadikan fokus: ${task.title}`}
             onClick={() => onToggleFocus(task)}
           >
-            <Icon name={task.isFocus ? 'star' : 'star_border'} />
+            <Icon name="star" filled={Boolean(task.isFocus)} />
           </button>
         ) : null}
         <button

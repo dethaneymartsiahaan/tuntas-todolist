@@ -13,6 +13,21 @@ function patchTaskInCaches(queryClient, taskId, updater) {
   }
 }
 
+function applyFocusExclusivelyInCaches(queryClient, taskId, isFocus) {
+  const queries = queryClient.getQueriesData({ queryKey: taskKeys.lists() });
+  for (const [key, data] of queries) {
+    if (!data?.data) continue;
+    queryClient.setQueryData(key, {
+      ...data,
+      data: data.data.map((task) => {
+        if (task.id === taskId) return { ...task, isFocus };
+        if (isFocus && task.isFocus) return { ...task, isFocus: false };
+        return task;
+      }),
+    });
+  }
+}
+
 function removeTaskFromCaches(queryClient, taskId) {
   const snapshots = queryClient.getQueriesData({ queryKey: taskKeys.lists() });
   for (const [key, data] of snapshots) {
@@ -50,16 +65,29 @@ export function useTaskMutations() {
     onMutate: async ({ id, patch }) => {
       await queryClient.cancelQueries({ queryKey: taskKeys.lists() });
       const snapshots = queryClient.getQueriesData({ queryKey: taskKeys.lists() });
-      patchTaskInCaches(queryClient, id, (task) => ({
-        ...task,
-        ...patch,
-        completedAt:
-          Object.prototype.hasOwnProperty.call(patch, 'done')
-            ? patch.done
-              ? task.completedAt || new Date().toISOString()
-              : null
-            : task.completedAt,
-      }));
+      if (Object.prototype.hasOwnProperty.call(patch, 'isFocus')) {
+        applyFocusExclusivelyInCaches(queryClient, id, Boolean(patch.isFocus));
+        // also apply other non-focus patches to the target if any
+        const otherPatch = { ...patch };
+        delete otherPatch.isFocus;
+        if (Object.keys(otherPatch).length > 0) {
+          patchTaskInCaches(queryClient, id, (task) => ({
+            ...task,
+            ...otherPatch,
+          }));
+        }
+      } else {
+        patchTaskInCaches(queryClient, id, (task) => ({
+          ...task,
+          ...patch,
+          completedAt:
+            Object.prototype.hasOwnProperty.call(patch, 'done')
+              ? patch.done
+                ? task.completedAt || new Date().toISOString()
+                : null
+              : task.completedAt,
+        }));
+      }
       return { snapshots };
     },
     onError: (_err, _vars, context) => {
