@@ -42,13 +42,20 @@ async function ensureDataFile() {
       // continue to seed init
     }
 
-    const seedPath = path.resolve(process.cwd(), 'data', 'tasks.seed.json');
-    let seed;
-    try {
-      const raw = await fs.readFile(seedPath, 'utf8');
-      seed = JSON.parse(raw);
-    } catch {
-      seed = [];
+    const seedCandidates = [
+      path.resolve(process.cwd(), 'data', 'tasks.seed.json'),
+      path.resolve(process.cwd(), 'server', 'data', 'tasks.seed.json'),
+      new URL('../data/tasks.seed.json', import.meta.url).pathname.replace(/^\/+/, ''),
+    ];
+    let seed = [];
+    for (const seedPath of seedCandidates) {
+      try {
+        const raw = await fs.readFile(seedPath, 'utf8');
+        seed = JSON.parse(raw);
+        break;
+      } catch {
+        // try next
+      }
     }
 
     const baseDate = new Date();

@@ -6,7 +6,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   CLIENT_ORIGIN: z.string().trim().min(1).default('http://localhost:5173'),
-  DATA_FILE: z.string().trim().min(1).default('./data/tasks.json'),
+  DATA_FILE: z.string().trim().min(1).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -21,8 +21,18 @@ if (!parsed.success) {
 }
 
 const env = parsed.data;
-const dataFilePath = path.isAbsolute(env.DATA_FILE)
-  ? env.DATA_FILE
-  : path.resolve(process.cwd(), env.DATA_FILE);
+
+let resolvedDataFile;
+if (env.DATA_FILE && env.DATA_FILE.trim().length > 0) {
+  resolvedDataFile = path.isAbsolute(env.DATA_FILE)
+    ? env.DATA_FILE
+    : path.resolve(process.cwd(), env.DATA_FILE);
+} else if (process.env.VERCEL) {
+  resolvedDataFile = '/tmp/tasks.json';
+} else {
+  resolvedDataFile = path.resolve(process.cwd(), 'data', 'tasks.json');
+}
+
+const dataFilePath = resolvedDataFile;
 
 export { env, dataFilePath };
