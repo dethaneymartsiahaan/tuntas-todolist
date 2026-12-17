@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon } from '../ui/Icon.jsx';
 import { useTasks } from '../../hooks/useTasks.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { AiChatWidget } from '../ai/AiChatWidget.jsx';
 
 const THEME_KEY = 'tuntas-theme';
 
@@ -25,6 +26,14 @@ function formatTodayHeader() {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+  }).format(new Date());
+}
+
+function formatCompactTodayHeader() {
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
   }).format(new Date());
 }
 
@@ -161,17 +170,30 @@ export function AppShell() {
             <strong>{currentLabel}</strong>
           </div>
 
-          <div className="date-label">
-            <Icon name="calendar_today" size={16} />
-            <span>{formatTodayHeader()}</span>
+          <div className="page-top-actions">
+            <div className="date-label">
+              <Icon name="calendar_today" size={16} />
+              <span className="date-label-full">{formatTodayHeader()}</span>
+              <span className="date-label-short">{formatCompactTodayHeader()}</span>
+            </div>
             <button
               type="button"
               className="mobile-theme-btn"
               onClick={toggleTheme}
               aria-pressed={isDark}
               aria-label={isDark ? 'Ubah ke mode terang' : 'Ubah ke mode gelap'}
+              title={isDark ? 'Mode terang' : 'Mode gelap'}
             >
               <Icon name={isDark ? 'light_mode' : 'dark_mode'} size={18} />
+            </button>
+            <button
+              type="button"
+              className="mobile-logout-btn"
+              onClick={handleSignOut}
+              aria-label="Keluar dari akun"
+              title="Keluar"
+            >
+              <Icon name="logout" size={18} />
             </button>
           </div>
         </div>
@@ -186,6 +208,8 @@ export function AppShell() {
         activeCount={activeCount}
         todayActiveCount={todayActiveCount}
       />
+
+      <AiChatWidget />
     </div>
   );
 }

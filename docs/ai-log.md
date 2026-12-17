@@ -57,3 +57,37 @@ Dokumen ini merangkum hal-hal yang diperbaiki/ditinjau ulang selama pengembangan
 - Client: auth diubah ke halaman terpadu split sliding card (`pages/AuthPage.jsx`, route `/login` dan `/register`), tambah masuk Google (`signInWithOAuth`), lupa kata sandi (`resetPasswordForEmail`), toggle lihat/sembunyikan kata sandi, indikator kekuatan kata sandi minimal 8 karakter, penanganan error auth yang lebih spesifik (email belum terverifikasi, kredensial salah, rate limit), alur verifikasi email + tombol kirim ulang (`resend`).
 - Server: `auth.js` sekarang hanya mengaktifkan bypass `x-test-user-id` saat `NODE_ENV === 'test'`; `app.js` menambahkan header keamanan tambahan, memperketat CORS ke `CLIENT_ORIGIN`, tetap memaksa JSON body limit kecil; `docs/supabase-schema.sql` ditulis ulang dengan `ENABLE ROW LEVEL SECURITY` dan policy `SELECT/INSERT/UPDATE/DELETE` berbasis `auth.uid() = user_id`.
 - Verifikasi: `client` `npm run lint`, `npm test`, `npm run build` lulus; `server` `npm test` lulus.
+
+## 2026-12-17 - Fitur Tuntas Asisten (Google AI Studio / Gemini REST API)
+- Backend (`server/`):
+  - `server/src/routes/ai.routes.js`, `server/src/controllers/aiController.js`, `server/src/services/aiService.js`, `server/src/validators/ai.schema.js`, `server/src/routes/index.js`: endpoint `POST /api/v1/ai/chat` diproteksi `requireAuth`, validasi Zod (`message` wajib maks 1000 karakter, `history` opsional maks 10 pesan), mengambil daftar task aktif milik `req.user.id` sebagai `systemInstruction` ke Gemini REST API (`generativelanguage.googleapis.com`) via `fetch` bawaan Node.js.
+  - `server/src/config/env.js` & `server/.env.example`: konfigurasi `GEMINI_API_KEY` dan `GEMINI_MODEL` (default `gemini-2.5-flash`) dengan penanganan string kosong pada `.env` serta prioritas `process.env` saat pengujian.
+  - Penanganan error berbahasa Indonesia untuk `GEMINI_API_KEY` belum diisi, rate limit `429`, respons gagal/kosong, dan gangguan koneksi.
+  - `server/tests/ai.test.js`: 6 unit test dengan mock `fetch` (tanpa memanggil API Gemini asli).
+- Frontend (`client/`):
+  - `client/src/components/ai/AiChatWidget.jsx`, `client/src/components/layout/AppShell.jsx`, `client/src/styles/index.css`: widget Tuntas Asisten di pojok kanan bawah saat login (`/` dan `/semua`), memakai token `oklch` (terang & `.dark`), 3 chip pertanyaan cepat, indikator loading, tombol tutup & bersihkan chat, request lewat `httpClient` (Bearer token), target sentuh minimal `44x44px`, `:focus-visible`, dan menghormati `prefers-reduced-motion` (termasuk perilaku scroll).
+- Verifikasi: `server` `npm run lint` & `npm test` lulus (4 file, 25 test); `client` `npm run lint` (0 error), `npm test` (4 file, 11 test), `npm run build` lulus.
+
+## 2026-12-17 - Dukungan rotasi multi-API key Gemini (fallback 429)
+- File diubah: `server/src/config/env.js`, `server/.env.example`, `server/src/services/aiService.js`, `server/tests/ai.test.js`, `docs/ai-log.md`.
+- `env.js` & `.env.example`: menambahkan konfigurasi opsional `GEMINI_API_KEY_2` dan `GEMINI_API_KEY_3` dengan normalisasi string kosong seperti konfigurasi yang sudah ada.
+- `aiService.js`:
+  - Mengumpulkan daftar API key yang aktif/terisi dari `[GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3].filter(Boolean)`.
+  - Saat menerima respons berstatus `429` (rate limit), otomatis mencoba key berikutnya di dalam daftar.
+  - Jika seluruh key terkena `429`, mengembalikan pesan ramah kuota habis berbahasa Indonesia.
+  - Untuk error non-429 (seperti `400` bad request), tidak mencoba key lain dan langsung merespons error.
+  - Memastikan nilai API key tidak pernah dicatat ke log/konsol.
+- Pengujian: unit test baru di `server/tests/ai.test.js` memverifikasi fallback ke `GEMINI_API_KEY_2` saat key pertama mengembalikan `429`, serta memastikan key berikutnya tidak dicoba saat error non-429.
+
+## 2026-12-17 - Perbaikan responsif mobile & UX Tuntas Asisten
+- File diubah: `client/src/components/layout/AppShell.jsx`, `client/src/components/ai/AiChatWidget.jsx`, `client/src/styles/index.css`, `docs/ai-log.md`.
+- Layout & overflow (`360px`–`430px`):
+  - Menambahkan `overflow-x: hidden; max-width: 100%;` pada `html`, `body`, `#root`, serta `min-width: 0; max-width: 100%;` pada container, card, dan kolom utama agar bebas dari *horizontal overflow*.
+  - Merapikan `.page-top` di mobile dengan format tanggal ringkas (`.date-label-short`) serta tombol theme toggle & tombol keluar (`.mobile-logout-btn`) sejajar dengan target sentuh minimal `44x44px`.
+  - Mengubah `.page-header` menjadi stack vertikal di mobile (`< 640px`), `.tabs` dengan scroll horizontal halus tanpa melebarkan halaman, `.sort-select` lebar penuh di mobile, serta `.task-item` memakai layout grid 2 kolom di mobile sehingga judul tugas dan chip metadata tidak terhimpit oleh tombol aksi (`44x44px`).
+  - Merapikan padding dan tinggi `.accent-panel` serta `.auth-card`/`.auth-panel`/`.auth-text-btn` (`>= 44px`) pada halaman autentikasi agar nyaman di layar HP.
+- Tuntas Asisten (`AiChatWidget.jsx` & `index.css`):
+  - Merender tombol floating dan panel chat menggunakan React Portal (`createPortal(..., document.body)`) agar tidak terpotong oleh `overflow-x: hidden` atau stacking context `.app-shell`.
+  - Memastikan tombol `.ai-fab` (`z-index: 60`) selalu terlihat dengan label `Tuntas Asisten` dan posisi aman di atas `.bottom-nav` + `env(safe-area-inset-bottom)`.
+  - Pada layar `< 640px`, panel chat tampil sebagai bottom sheet (`left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 5rem); z-index: 70`), dengan header (judul, tombol bersihkan & tutup), chip pertanyaan cepat, area pesan scrollable, dan composer tetap terlihat utuh saat keyboard HP terbuka.
+- Verifikasi client: `npm run lint` lulus (0 error), `npm test` lulus (4 file, 11 test), `npm run build` lulus. Tidak ada perubahan di `server/` maupun `.env`.
