@@ -22,7 +22,12 @@ describe('QuickAdd', () => {
     const input = screen.getByLabelText('Tambah task cepat');
     await userEvent.type(input, 'Belajar React{enter}');
 
-    expect(onCreate).toHaveBeenCalledWith({ title: 'Belajar React' });
+    expect(onCreate).toHaveBeenCalledWith({
+      title: 'Belajar React',
+      dueDate: null,
+      priority: 'medium',
+      category: null,
+    });
     expect(input).toHaveValue('');
   });
 });

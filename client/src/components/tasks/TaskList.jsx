@@ -7,6 +7,7 @@ export function TaskList({
   onDelete,
   onOpenDetail,
   onEditTitle,
+  onToggleFocus,
   emptyIcon = 'inbox',
   emptyTitle,
   emptyDescription,
@@ -25,6 +26,7 @@ export function TaskList({
           onDelete={onDelete}
           onOpenDetail={onOpenDetail}
           onEditTitle={onEditTitle}
+          onToggleFocus={onToggleFocus}
         />
       ))}
     </ul>

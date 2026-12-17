@@ -374,6 +374,36 @@ textarea {
 .quick-add-row { display: flex; gap: 12px; align-items: flex-start; }
 .quick-add-row .field { flex: 1; }
 .quick-add-actions { display: flex; gap: 8px; padding-top: 0; }
+.quick-add-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+.quick-add-chips-label { font-size: 12px; color: var(--muted); }
+.chip-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  min-height: 32px;
+}
+.chip-preview:hover { border-color: #c8ceda; }
+.chip-preview .chip-x { font-size: 14px; line-height: 1; opacity: 0.8; }
+.chip-preview-due { background: var(--surface); color: var(--text); }
+.chip-preview-priority { background: var(--warning-soft); color: #8a4b00; border-color: transparent; }
+.chip-preview-category { background: var(--primary-soft); color: #0b57d0; border-color: transparent; }
 
 /* Task item */
 .task-item {
@@ -482,6 +512,7 @@ textarea {
 }
 .icon-btn:hover { background: #f3f5f9; color: var(--text); }
 .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+.icon-btn.is-focus { color: #b06000; }
 
 /* Chips */
 .chip {
@@ -596,6 +627,26 @@ textarea {
 }
 .error-banner-message { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 
+/* Focus card */
+.focus-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  flex-wrap: wrap;
+}
+.focus-card-main { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+.focus-card-content { min-width: 0; flex: 1; }
+.focus-card-title { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.is-done-text { text-decoration: line-through; color: var(--muted); }
+.focus-card-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
 /* Modal / sheet */
 .overlay {
   position: fixed; inset: 0; background: rgba(31, 36, 48, 0.32);
@@ -660,13 +711,57 @@ textarea {
   border: 1px solid #dbe8fb;
   border-radius: var(--radius);
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  transition: background 240ms ease-out;
+}
+.progress-card-warm {
+  background: linear-gradient(135deg, #fef7e0 0%, #fffdf5 100%);
+  border-color: #f5e6b8;
+}
+.progress-card-complete {
+  background: linear-gradient(135deg, #e6f4ea 0%, #f4fbf6 100%);
+  border-color: #c8e6cf;
 }
 .progress-label { font-size: 14px; color: #3f5f8f; margin-bottom: 4px; }
+.progress-card-warm .progress-label { color: #7a5a1a; }
+.progress-card-complete .progress-label { color: #2d6a3a; }
 .progress-value { font-size: 28px; font-family: var(--font-heading); color: #1a4f9c; font-variant-numeric: tabular-nums; }
+.progress-card-warm .progress-value { color: #6b4a10; }
+.progress-card-complete .progress-value { color: #1e6b34; }
 .progress-detail { font-size: 14px; color: #4a6794; }
+.progress-card-warm .progress-detail { color: #6b5320; }
+.progress-card-complete .progress-detail { color: #2f6f42; }
 .progress-badge {
   width: 52px; height: 52px; border-radius: 16px; background: #fff; border: 1px solid #d7e6fb;
   color: var(--primary); display: flex; align-items: center; justify-content: center;
+}
+.today-ring-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+.today-ring {
+  width: 80px;
+  height: 80px;
+  transform: rotate(-90deg);
+  display: block;
+}
+.today-ring-circle {
+  transition: stroke-dashoffset 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+.today-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .today-ring-circle { transition: none; }
 }
 
 @media (max-width: 639px) {

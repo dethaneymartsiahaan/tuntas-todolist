@@ -4,7 +4,7 @@ import { getDueLabel, getDueStatus, todayLocalIso } from '../../lib/date.js';
 import { getPriorityMeta } from '../../lib/format.js';
 import { cn } from '../../lib/cn.js';
 
-export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle }) {
+export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, onToggleFocus }) {
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(task.title);
   const [editError, setEditError] = useState('');
@@ -163,6 +163,16 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle }
       </div>
 
       <div className="task-actions">
+        {onToggleFocus ? (
+          <button
+            type="button"
+            className={cn('icon-btn', task.isFocus && 'is-focus')}
+            aria-label={task.isFocus ? `Lepas fokus dari ${task.title}` : `Jadikan fokus: ${task.title}`}
+            onClick={() => onToggleFocus(task)}
+          >
+            <Icon name={task.isFocus ? 'star' : 'star_border'} />
+          </button>
+        ) : null}
         <button
           type="button"
           className="icon-btn"

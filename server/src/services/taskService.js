@@ -111,6 +111,15 @@ export const taskService = {
       typeof payload.order === 'number' ? payload.order : await taskRepository.getNextOrder();
     const task = buildTask(payload, order);
     const created = await taskRepository.create(task);
+    if (created.isFocus) {
+      const all = await taskRepository.getAll();
+      const changed = all.filter((t) => t.id !== created.id && t.isFocus);
+      if (changed.length > 0) {
+        const updatedAll = all.map((t) => (t.id === created.id ? t : { ...t, isFocus: false, updatedAt: nowIso() }));
+        await taskRepository.saveAll(updatedAll);
+        return updatedAll.find((t) => t.id === created.id) ?? created;
+      }
+    }
     return created;
   },
 
@@ -153,6 +162,21 @@ export const taskService = {
     if (!updated) {
       throw AppError.notFound('Task tidak ditemukan');
     }
+
+    if (payload.isFocus === true) {
+      const all = await taskRepository.getAll();
+      const others = all.filter((t) => t.id !== id && t.isFocus);
+      if (others.length > 0) {
+        const updatedAll = all.map((t) => {
+          if (t.id === id) return updated;
+          if (t.isFocus) return { ...t, isFocus: false, updatedAt: timestamp };
+          return t;
+        });
+        await taskRepository.saveAll(updatedAll);
+        return updatedAll.find((t) => t.id === id) ?? updated;
+      }
+    }
+
     return updated;
   },
 
