@@ -48,7 +48,7 @@ function toCamel(row) {
     category: row.category ?? null,
     dueDate: row.due_date ?? null,
     subtasks: Array.isArray(row.subtasks) ? row.subtasks : [],
-    order: typeof row.order === 'number' ? row.order : 0,
+    order: typeof (row.sort_order ?? row.order) === 'number' ? (row.sort_order ?? row.order) : 0,
     pomodoros: typeof row.pomodoros === 'number' ? row.pomodoros : 0,
     isFocus: Boolean(row.is_focus),
     createdAt: row.created_at,
@@ -67,7 +67,7 @@ function toSnake(task) {
     category: task.category ?? null,
     due_date: task.dueDate ?? null,
     subtasks: normalizeSubtasks(task.subtasks),
-    order: task.order,
+    sort_order: task.order,
     pomodoros: task.pomodoros ?? 0,
     is_focus: Boolean(task.isFocus),
     created_at: task.createdAt,
@@ -110,13 +110,13 @@ async function loadSeedTasks() {
           category: t.category ?? null,
           due_date: t.dueDate ?? t.due_date ?? null,
           subtasks: normalizeSubtasks(t.subtasks),
-          order: typeof t.order === 'number' ? t.order : i + 1,
-          pomodoros: typeof t.pomodoros === 'number' ? t.pomodoros : 0,
-          is_focus: Boolean(t.isFocus ?? t.is_focus),
-          created_at: t.createdAt ?? t.created_at ?? new Date().toISOString(),
-          updated_at: t.updatedAt ?? t.updated_at ?? new Date().toISOString(),
-          completed_at: t.completedAt ?? t.completed_at ?? null,
-        }));
+        sort_order: typeof t.order === 'number' ? t.order : i + 1,
+        pomodoros: typeof t.pomodoros === 'number' ? t.pomodoros : 0,
+        is_focus: Boolean(t.isFocus ?? t.is_focus),
+        created_at: t.createdAt ?? t.created_at ?? new Date().toISOString(),
+        updated_at: t.updatedAt ?? t.updated_at ?? new Date().toISOString(),
+        completed_at: t.completedAt ?? t.completed_at ?? null,
+      }));
       }
     } catch {
       // try next
@@ -128,7 +128,10 @@ async function loadSeedTasks() {
 async function ensureSeeded(supabase) {
   if (seedDone) return;
   const { count, error: countErr } = await supabase.from('tasks').select('id', { count: 'exact', head: true });
-  if (countErr) throw countErr;
+  if (countErr) {
+    console.error('Supabase seed count error:', { message: countErr.message, code: countErr.code, details: countErr.details, hint: countErr.hint });
+    throw countErr;
+  }
   if (count && count > 0) {
     seedDone = true;
     return;
@@ -139,7 +142,16 @@ async function ensureSeeded(supabase) {
     return;
   }
   const { error: insErr } = await supabase.from('tasks').insert(seedRows);
-  if (insErr) throw insErr;
+  if (insErr) {
+    console.error('Supabase seed insert error:', {
+      message: insErr.message,
+      code: insErr.code,
+      details: insErr.details,
+      hint: insErr.hint,
+      sampleRow: seedRows[0] ?? null,
+    });
+    throw insErr;
+  }
   seedDone = true;
 }
 
@@ -181,7 +193,7 @@ export function createSupabaseTaskRepository() {
           category: row.category,
           due_date: row.due_date,
           subtasks: row.subtasks,
-          order: row.order,
+          sort_order: row.sort_order,
           pomodoros: row.pomodoros,
           is_focus: row.is_focus,
           updated_at: row.updated_at,
@@ -209,9 +221,9 @@ export function createSupabaseTaskRepository() {
     },
     async getNextOrder() {
       await ensureSeeded(supabase);
-      const { data, error } = await supabase.from('tasks').select('order');
-      if (error) throw error;
-      const orders = (data ?? []).map((r) => (typeof r.order === 'number' ? r.order : 0));
+    const { data, error } = await supabase.from('tasks').select('sort_order');
+    if (error) throw error;
+    const orders = (data ?? []).map((r) => (typeof r.sort_order === 'number' ? r.sort_order : 0));
       if (orders.length === 0) return 1;
       return Math.max(...orders) + 1;
     },

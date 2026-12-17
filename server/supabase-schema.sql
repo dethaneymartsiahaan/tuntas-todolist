@@ -10,7 +10,7 @@ create table if not exists public.tasks (
   category text,
   due_date date,
   subtasks jsonb not null default '[]'::jsonb,
-  "order" integer not null default 0,
+  sort_order integer not null default 0,
   pomodoros integer not null default 0 check (pomodoros >= 0),
   is_focus boolean not null default false,
   created_at timestamptz not null default now(),
@@ -24,7 +24,7 @@ create unique index if not exists tasks_single_focus
   where is_focus = true;
 
 create index if not exists tasks_due_date_idx on public.tasks (due_date);
-create index if not exists tasks_order_idx on public.tasks ("order");
+create index if not exists tasks_sort_order_idx on public.tasks (sort_order);
 
 -- Jika tabel sudah ada tanpa kolom is_focus, jalankan:
 -- alter table public.tasks add column if not exists is_focus boolean not null default false;
