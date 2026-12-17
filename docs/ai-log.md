@@ -2,6 +2,11 @@
 
 Dokumen ini merangkum hal-hal yang diperbaiki/ditinjau ulang selama pengembangan fitur di repositori Tuntas dengan bantuan AI (OpenHands/agent), sebagai bukti review manual.
 
+## Fase 1-3 (Perencanaan, Desain UI & Setup Awal)
+- **Fase 1 (PRD & Desain UI/UX):** Menyusun dokumen `PRD.md` untuk aplikasi to-do list full-stack Tuntas (React, Vite, Tailwind CSS, Express.js, penyimpanan JSON lokal/Supabase). Merancang antarmuka desktop dan mobile di Google Stitch menggunakan prompt bahasa Inggris dengan copy antarmuka Bahasa Indonesia.
+- **Fase 2 (Implementasi Awal & Konfigurasi Lokal):** Membangun struktur `client/` dan `server/` menggunakan OpenCode di VS Code. Menyelesaikan kendala konfigurasi lokal termasuk konflik port `3000` (`EADDRINUSE`) dan penyesuaian `.env` agar backend berjalan berdampingan dengan frontend.
+- **Fase 3 (Backend, Validasi & Deployment Awal):** Mengonfigurasi REST API Express + validasi Zod, penyimpanan JSON atomik untuk lokal, serta kesiapan deployment full-stack di Vercel (`vercel.json` dan `api/index.js`).
+
 ## Fase 4–5 (yang dicatat)
 - **Seed task ID tidak valid (UUID):** data contoh `server/data/tasks.seed.json` semula memakai ID non-UUID (`seed-1`, dst.) sehingga request `PATCH/DELETE /api/v1/tasks/:id` bisa gagal validasi/dianggap tidak cocok; diperbaiki dengan mengganti ke UUID v4 valid dan mereset `server/data/tasks.json` agar diregenerasi dari seed yang benar.
 - **Duplikasi kartu “Satu Hal Utama” di daftar:** di halaman Hari Ini, task yang menjadi fokus tidak lagi ditampilkan ganda di daftar “Terlambat”/“Hari Ini” (difilter saat ada `focusTask`).
@@ -91,3 +96,19 @@ Dokumen ini merangkum hal-hal yang diperbaiki/ditinjau ulang selama pengembangan
   - Memastikan tombol `.ai-fab` (`z-index: 60`) selalu terlihat dengan label `Tuntas Asisten` dan posisi aman di atas `.bottom-nav` + `env(safe-area-inset-bottom)`.
   - Pada layar `< 640px`, panel chat tampil sebagai bottom sheet (`left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 5rem); z-index: 70`), dengan header (judul, tombol bersihkan & tutup), chip pertanyaan cepat, area pesan scrollable, dan composer tetap terlihat utuh saat keyboard HP terbuka.
 - Verifikasi client: `npm run lint` lulus (0 error), `npm test` lulus (4 file, 11 test), `npm run build` lulus. Tidak ada perubahan di `server/` maupun `.env`.
+
+## 2026-12-17 - Migrasi model Gemini 3.5 Flash Lite & perbaikan rotasi key
+- File diubah: `server/src/services/aiService.js`.
+- Masalah: endpoint `POST /api/v1/ai/chat` di production mengembalikan `502` karena `gemini-2.5-flash` / `gemini-2.5-flash-lite` sudah mengembalikan `404` ("no longer available to new users") untuk API key baru, dan rotasi key berhenti pada error non-429.
+- Perbaikan: memverifikasi daftar model aktif menggunakan `curl`, memperbarui fallback default `GEMINI_MODEL` ke `gemini-3.5-flash-lite`, memperbarui loop rotasi `apiKeys` agar tetap mencoba key berikutnya saat error selain `429`, serta menambahkan `console.error` (status HTTP dan body error tanpa mencetak API key) agar error asli terlihat di Vercel Logs.
+
+## 2026-12-17 - Logo baru, metadata link preview & perbaikan modal Tambah task mobile
+- File diubah: `client/public/logo-tuntas.png`, `client/index.html`, `client/src/components/layout/AppShell.jsx`, `client/src/pages/AuthPage.jsx`, `client/src/pages/Login.jsx`, `client/src/pages/Register.jsx`, `client/src/components/ui/Modal.jsx`, `client/src/components/tasks/TaskForm.jsx`, `client/src/components/tasks/QuickAdd.jsx`, `client/src/components/tasks/TaskItem.jsx`, `client/src/styles/index.css`.
+- Branding & SEO: mengganti ikon centang lama dengan logo baru `logo-tuntas.png` (tanpa teks), mengganti favicon default Vite, serta menambahkan meta tag Open Graph dan Twitter Card di `index.html` (bebas tanda em-dash).
+- Perbaikan modal mobile: merender `Modal.jsx` via `createPortal` ke `document.body` dengan `.overlay` `z-index: 80` (di atas `.ai-fab` `z-index: 40`, `.ai-panel` `z-index: 50`, dan `.bottom-nav` `z-index: 30`), mengunci scroll `body`, serta memakai flex column (`max-height: 90dvh`) agar form bisa di-scroll dengan `padding-bottom` aman (`env(safe-area-inset-bottom)`).
+- Polishing mobile (`360px`-`430px`): merapatkan skala teks, padding card, dan jarak vertikal di `QuickAdd`, `TaskItem`, dan card `Progres Hari Ini`; memperbaiki grid dan tinggi input `Tenggat` + `Prioritas` agar sejajar di iOS Safari; serta menambahkan pilihan kategori siap pencet (`Kuliah`, `Organisasi`, `Pribadi`) di `TaskForm.jsx`.
+- Verifikasi client: `npm run lint` lulus (0 error), `npm test` lulus (4 file, 11 test), `npm run build` lulus.
+
+## 2026-12-17 - Audit keamanan & finalisasi dokumentasi
+- Audit repo public: `git ls-files` memastikan hanya `.env.example` dan `server/.env.example` yang ter-track (tanpa `.env` asli), pemindaian secret tidak menemukan API key ter-hardcode di `api/`, `client/`, `server/`, `docs/`, maupun `README.md`, dan `.gitignore` sudah benar.
+- Dokumentasi final: menghapus `AGENTS.md` (instruksi internal AI agent) serta memperbarui `README.md` dengan URL live `https://tuntas-list.vercel.app`, model default `gemini-3.5-flash-lite`, rotasi multi-key Gemini, dan daftar fitur terbaru tanpa tanda em-dash.
