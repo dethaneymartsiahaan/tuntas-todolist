@@ -1,0 +1,46 @@
+:root {
+  /* Warna - terang */
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-muted: #f3f5f9;
+  --text: #1f2430;
+  --muted: #5f6877;
+  --border: #e3e6ee;
+  --primary: #1a73e8;
+  --primary-soft: #e8f0fe;
+  --on-primary: #ffffff;
+  --success: #1e8e3e;
+  --success-soft: #e6f4ea;
+  --warning: #b06000;
+  --warning-soft: #fef7e0;
+  --danger: #d93025;
+  --danger-soft: #fce8e6;
+
+  /* Tipografi */
+  --font-heading: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Bentuk & jarak */
+  --radius: 12px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Elevasi */
+  --shadow-soft: 0 12px 32px -8px rgba(31, 36, 48, 0.12);
+
+  /* Fokus */
+  --focus-ring: 2px solid var(--primary);
+  --focus-offset: 2px;
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --content-max: 720px;
+  --bottom-nav-height: 72px;
+}
