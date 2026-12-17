@@ -6,7 +6,7 @@ import { QuickAdd } from '../components/tasks/QuickAdd.jsx';
 import { TaskList } from '../components/tasks/TaskList.jsx';
 import { TaskFormDialog } from '../components/tasks/TaskFormDialog.jsx';
 import { TaskDetailDrawer } from '../components/tasks/TaskDetailDrawer.jsx';
-import { useTasks, useTodayStats } from '../hooks/useTasks.js';
+import { useTasks } from '../hooks/useTasks.js';
 import { useTaskMutations } from '../hooks/useTaskMutations.js';
 import { useUndoDelete } from '../hooks/useUndoDelete.js';
 import { useToast } from '../components/ui/Toast.jsx';
@@ -23,7 +23,6 @@ export function Today() {
   const { create, update } = useTaskMutations();
   const { scheduleDelete } = useUndoDelete({ showToast, dismissToast: dismiss });
 
-  const statsQuery = useTodayStats(today);
   const overdueQuery = useTasks({ status: 'active', sort: 'dueDate', dir: 'asc', limit: 100, page: 1 });
   const todayQuery = useTasks({ status: 'all', sort: 'createdAt', dir: 'desc', limit: 100, page: 1 });
 
@@ -52,7 +51,6 @@ export function Today() {
   const isLoading = overdueQuery.isLoading || todayQuery.isLoading;
   const error = overdueQuery.error || todayQuery.error;
   const refetchAll = () => {
-    statsQuery.refetch();
     overdueQuery.refetch();
     todayQuery.refetch();
   };
@@ -87,9 +85,12 @@ export function Today() {
     scheduleDelete(task);
   };
 
-  const stats = statsQuery.data?.data;
-  const totalToday = stats?.total ?? (overdueTasks.length + todayTasks.filter((t) => !t.done).length);
-  const doneToday = stats?.done ?? (todayTasks.filter((t) => t.done).length + overdueTasks.filter((t) => t.done).length);
+  const allTodayFromQuery = useMemo(
+    () => (todayQuery.data?.data ?? []).filter((t) => t.dueDate === today),
+    [todayQuery.data, today],
+  );
+  const totalToday = allTodayFromQuery.length;
+  const doneToday = allTodayFromQuery.filter((t) => t.done).length;
   const percent = totalToday > 0 ? Math.round((doneToday / totalToday) * 100) : 0;
   const progressText = `${doneToday} dari ${totalToday} selesai`;
   const allTodayDone = totalToday > 0 && doneToday === totalToday;
