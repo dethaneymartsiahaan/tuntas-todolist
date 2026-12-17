@@ -1,5 +1,7 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Icon } from '../components/ui/Icon.jsx';
+import { Button } from '../components/ui/Button.jsx';
 import { ErrorBanner } from '../components/ui/ErrorBanner.jsx';
 import { TaskSkeletonList } from '../components/ui/Skeleton.jsx';
 import { QuickAdd } from '../components/tasks/QuickAdd.jsx';
@@ -10,50 +12,116 @@ import { useTasks } from '../hooks/useTasks.js';
 import { useTaskMutations } from '../hooks/useTaskMutations.js';
 import { useUndoDelete } from '../hooks/useUndoDelete.js';
 import { useToast } from '../components/ui/Toast.jsx';
-import { todayLocalIso } from '../lib/date.js';
-import { getDueLabel, getDueStatus } from '../lib/date.js';
+import { addDaysIso, getDueLabel, getDueStatus, todayLocalIso } from '../lib/date.js';
 import { getPriorityMeta } from '../lib/format.js';
 import { cn } from '../lib/cn.js';
 
 export function Today() {
   const today = todayLocalIso();
+  const navigate = useNavigate();
   const [showCreate, setShowCreate] = useState(false);
   const [detailTask, setDetailTask] = useState(null);
   const { showToast, dismiss } = useToast();
   const { create, update } = useTaskMutations();
   const { scheduleDelete } = useUndoDelete({ showToast, dismissToast: dismiss });
 
-  const overdueQuery = useTasks({ status: 'active', sort: 'dueDate', dir: 'asc', limit: 100, page: 1 });
-  const todayQuery = useTasks({ status: 'all', sort: 'createdAt', dir: 'desc', limit: 100, page: 1 });
+  const overdueQuery = useTasks({
+    status: 'active',
+    sort: 'dueDate',
+    dir: 'asc',
+    limit: 100,
+    page: 1,
+  });
+  const allQuery = useTasks({
+    status: 'all',
+    sort: 'createdAt',
+    dir: 'desc',
+    limit: 100,
+    page: 1,
+  });
 
-  const focusTask = useMemo(() => {
-    const all = [...(overdueQuery.data?.data ?? []), ...(todayQuery.data?.data ?? [])];
+  const mergedTasks = useMemo(() => {
+    const combined = [...(overdueQuery.data?.data ?? []), ...(allQuery.data?.data ?? [])];
     const seen = new Set();
-    const merged = [];
-    for (const t of all) {
-      if (seen.has(t.id)) continue;
-      seen.add(t.id);
-      merged.push(t);
+    const list = [];
+    for (const task of combined) {
+      if (seen.has(task.id)) continue;
+      seen.add(task.id);
+      list.push(task);
     }
-    return merged.find((t) => t.isFocus && !t.done) || null;
-  }, [overdueQuery.data, todayQuery.data]);
-  const overdueTasks = useMemo(() => {
-    const list = (overdueQuery.data?.data ?? []).filter((task) => task.dueDate && task.dueDate < today && !task.done);
-    if (focusTask) return list.filter((t) => t.id !== focusTask.id);
     return list;
-  }, [overdueQuery.data, today, focusTask]);
-  const todayTasks = useMemo(() => {
-    const list = (todayQuery.data?.data ?? []).filter((task) => task.dueDate === today);
-    if (focusTask) return list.filter((t) => t.id !== focusTask.id);
-    return list;
-  }, [todayQuery.data, today, focusTask]);
+  }, [overdueQuery.data, allQuery.data]);
 
-  const isLoading = overdueQuery.isLoading || todayQuery.isLoading;
-  const error = overdueQuery.error || todayQuery.error;
+  const focusTask = useMemo(
+    () => mergedTasks.find((task) => task.isFocus && !task.done) || null,
+    [mergedTasks],
+  );
+
+  const overdueTasks = useMemo(
+    () =>
+      (overdueQuery.data?.data ?? []).filter(
+        (task) => task.dueDate && task.dueDate < today && !task.done && task.id !== focusTask?.id,
+      ),
+    [overdueQuery.data, today, focusTask],
+  );
+
+  const todayActiveTasks = useMemo(
+    () =>
+      (allQuery.data?.data ?? []).filter(
+        (task) => task.dueDate === today && !task.done && task.id !== focusTask?.id,
+      ),
+    [allQuery.data, today, focusTask],
+  );
+
+  const todayDoneTasks = useMemo(
+    () => (allQuery.data?.data ?? []).filter((task) => task.dueDate === today && task.done),
+    [allQuery.data, today],
+  );
+
+  const allTodayTasks = useMemo(
+    () => (allQuery.data?.data ?? []).filter((task) => task.dueDate === today),
+    [allQuery.data, today],
+  );
+
+  const categoryStats = useMemo(() => {
+    const map = new Map();
+    for (const task of mergedTasks) {
+      if (task.done || !task.category) continue;
+      map.set(task.category, (map.get(task.category) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+  }, [mergedTasks]);
+
+  const highPriorityActiveCount = useMemo(
+    () => mergedTasks.filter((task) => !task.done && task.priority === 'high').length,
+    [mergedTasks],
+  );
+
+  const isLoading = overdueQuery.isLoading || allQuery.isLoading;
+  const error = overdueQuery.error || allQuery.error;
   const refetchAll = () => {
     overdueQuery.refetch();
-    todayQuery.refetch();
+    allQuery.refetch();
   };
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.defaultPrevented) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== 'n' && event.key !== 'N') return;
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+          return;
+        }
+      }
+      event.preventDefault();
+      setShowCreate(true);
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleCreate = async (payload) => {
     await create.mutateAsync(payload);
@@ -74,6 +142,12 @@ export function Today() {
     await update.mutateAsync({ id: task.id, patch: { isFocus: !task.isFocus } });
   };
 
+  const handleSnooze = async (task) => {
+    const tomorrow = addDaysIso(today, 1);
+    await update.mutateAsync({ id: task.id, patch: { dueDate: tomorrow } });
+    showToast({ message: `Task dipindahkan ke besok.` });
+  };
+
   const handleDetailSave = async (payload) => {
     if (!detailTask) return;
     await update.mutateAsync({ id: detailTask.id, patch: payload });
@@ -85,96 +159,84 @@ export function Today() {
     scheduleDelete(task);
   };
 
-  const allTodayFromQuery = useMemo(
-    () => (todayQuery.data?.data ?? []).filter((t) => t.dueDate === today),
-    [todayQuery.data, today],
-  );
-  const totalToday = allTodayFromQuery.length;
-  const doneToday = allTodayFromQuery.filter((t) => t.done).length;
+  const totalToday = allTodayTasks.length;
+  const doneToday = todayDoneTasks.length;
+  const remainingToday = Math.max(0, totalToday - doneToday);
   const percent = totalToday > 0 ? Math.round((doneToday / totalToday) * 100) : 0;
-  const progressText = `${doneToday} dari ${totalToday} selesai`;
   const allTodayDone = totalToday > 0 && doneToday === totalToday;
-  const greetingTitle = allTodayDone ? 'Tuntas! Waktunya istirahat.' : 'Selamat datang di Tuntas';
 
-  const headerGradientClass = allTodayDone
-    ? 'progress-card progress-card-complete'
-    : percent >= 50
-      ? 'progress-card progress-card-warm'
-      : 'progress-card';
-
-  const circumference = 2 * Math.PI * 34;
+  const radius = 58;
+  const circumference = 2 * Math.PI * radius;
   const offset = circumference - (percent / 100) * circumference;
 
   return (
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="page-subtitle">Fokus hari ini</p>
-          <h1 className="page-title">Tuntas</h1>
+          <p className="eyebrow">Fokus hari ini</p>
+          <h1 className="page-title">Hari ini</h1>
           <p className="page-subtitle">Rapi, fokus, dan selesai satu per satu.</p>
         </div>
+        <Button type="button" onClick={() => setShowCreate(true)}>
+          <Icon name="add" size={18} />
+          <span>
+            Tambah task <kbd className="kbd-hint">N</kbd>
+          </span>
+        </Button>
       </header>
 
-      <section className={headerGradientClass} aria-label="Progres hari ini">
-        <div>
-          <p className="progress-label">Progres hari ini</p>
-          <p className="progress-value">{progressText}</p>
-          <p className="progress-detail">{greetingTitle}</p>
-        </div>
-        <div className="today-ring-wrap" role="img" aria-label={`Progres hari ini ${percent} persen`}>
-          <svg className="today-ring" viewBox="0 0 80 80" aria-hidden="true">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="7" />
-            <circle
-              cx="40"
-              cy="40"
-              r="34"
-              fill="none"
-              stroke="var(--primary)"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={offset}
-              className="today-ring-circle"
-            />
-          </svg>
-          <span className="today-ring-text">{percent}%</span>
-        </div>
-      </section>
+      <div className="dashboard-grid">
+        <div className="task-column">
+          <QuickAdd
+            onCreate={handleCreate}
+            onOpenFullForm={() => setShowCreate(true)}
+            isPending={create.isPending}
+          />
 
-      <QuickAdd
-        onCreate={handleCreate}
-        onOpenFullForm={() => setShowCreate(true)}
-        isPending={create.isPending}
-      />
+          {error ? <ErrorBanner onRetry={refetchAll} /> : null}
 
-      {focusTask ? (
-        <section className="section" aria-labelledby="focus-heading">
-          <div className="section-header">
-            <h2 className="section-title" id="focus-heading">Satu hal utama</h2>
-          </div>
-          <article className="focus-card">
-            <div className="focus-card-main">
-              <button
-                type="button"
-                className={cn('task-check', focusTask.done && 'checked')}
-                aria-label={focusTask.done ? `Tandai "${focusTask.title}" belum selesai` : `Tandai "${focusTask.title}" selesai`}
-                aria-pressed={focusTask.done}
-                onClick={() => handleToggle(focusTask)}
-              >
-                <span className="check-circle" aria-hidden="true">
-                  {focusTask.done ? <Icon name="check" size={14} /> : null}
-                </span>
-              </button>
-              <div className="focus-card-content">
-                <p className={cn('focus-card-title', focusTask.done && 'is-done-text')}>{focusTask.title}</p>
-                <div className="task-meta">
-                  {focusTask.category ? <span className="chip chip-category">{focusTask.category}</span> : null}
+          {focusTask ? (
+            <section className="section" aria-labelledby="focus-heading">
+              <div className="section-header">
+                <div className="section-title-group">
+                  <Icon name="star" size={18} filled />
+                  <h2 className="section-title" id="focus-heading">
+                    Satu hal utama
+                  </h2>
+                </div>
+              </div>
+
+              <article className="focus-card">
+                <div className="focus-orbit orbit-one" aria-hidden="true" />
+                <div className="focus-orbit orbit-two" aria-hidden="true" />
+
+                <div className="focus-top">
+                  <span className="focus-eyebrow">Sedang diprioritaskan</span>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    style={{ color: 'var(--focus-foreground)' }}
+                    aria-label={`Buka detail ${focusTask.title}`}
+                    onClick={() => setDetailTask(focusTask)}
+                  >
+                    <Icon name="edit" size={18} />
+                  </button>
+                </div>
+
+                <h3 className={cn('focus-card-title', focusTask.done && 'is-done-text')}>
+                  {focusTask.title}
+                </h3>
+
+                <div className="focus-chips">
+                  {focusTask.category ? (
+                    <span className="focus-chip focus-chip-highlight">{focusTask.category}</span>
+                  ) : null}
                   {(() => {
                     const p = getPriorityMeta(focusTask.priority);
                     return (
-                      <span className={cn('chip', `chip-priority-${focusTask.priority}`)}>
+                      <span className="focus-chip">
                         <Icon name={p.icon} size={14} />
-                        <span>{p.label}</span>
+                        <span>Prioritas {p.label}</span>
                       </span>
                     );
                   })()}
@@ -183,69 +245,214 @@ export function Today() {
                     const st = getDueStatus(focusTask.dueDate, today);
                     if (!lbl) return null;
                     return (
-                      <span className={cn('meta-item', st === 'overdue' && 'meta-overdue', st === 'today' && 'meta-today', st === 'tomorrow' && 'meta-tomorrow')}>
-                        <Icon name={st === 'overdue' ? 'event_busy' : 'event'} size={16} />
+                      <span className="focus-chip">
+                        <Icon name={st === 'overdue' ? 'event_busy' : 'event'} size={14} />
                         <span>{lbl}</span>
                       </span>
                     );
                   })()}
                 </div>
-              </div>
-            </div>
-            <div className="focus-card-actions">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleToggleFocus(focusTask)}>
-                Lepas fokus
-              </button>
-              <button type="button" className="icon-btn" aria-label={`Buka detail ${focusTask.title}`} onClick={() => setDetailTask(focusTask)}>
-                <Icon name="edit" />
-              </button>
-            </div>
-          </article>
-        </section>
-      ) : null}
 
-      {error ? <ErrorBanner onRetry={refetchAll} /> : null}
-
-      {isLoading ? (
-        <TaskSkeletonList count={3} />
-      ) : (
-        <>
-          {overdueTasks.length > 0 ? (
-            <section className="section" aria-labelledby="overdue-heading">
-              <div className="section-header">
-                <h2 className="section-title" id="overdue-heading">Terlambat</h2>
-                <span className="section-count">{overdueTasks.length}</span>
-              </div>
-              <TaskList
-                tasks={overdueTasks}
-                onToggle={handleToggle}
-                onDelete={handleDelete}
-                onOpenDetail={setDetailTask}
-                onEditTitle={handleEditTitle}
-                onToggleFocus={handleToggleFocus}
-              />
+                <div className="focus-card-actions">
+                  <button
+                    type="button"
+                    className="focus-action"
+                    onClick={() => handleToggle(focusTask)}
+                  >
+                    <Icon name="check_circle" size={18} />
+                    <span>Tandai selesai</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="focus-ghost-btn"
+                    onClick={() => handleToggleFocus(focusTask)}
+                  >
+                    Lepas fokus
+                  </button>
+                </div>
+              </article>
             </section>
           ) : null}
 
-          <section className="section" aria-labelledby="today-heading">
-            <div className="section-header">
-              <h2 className="section-title" id="today-heading">Hari ini</h2>
-              <span className="section-count">{todayTasks.length}</span>
+          {isLoading ? (
+            <TaskSkeletonList count={3} />
+          ) : (
+            <>
+              {overdueTasks.length > 0 ? (
+                <section className="section overdue-section" aria-labelledby="overdue-heading">
+                  <div className="section-header">
+                    <div className="section-title-group">
+                      <h2 className="section-title" id="overdue-heading">
+                        Terlambat
+                      </h2>
+                      <span className="section-count">{overdueTasks.length}</span>
+                    </div>
+                  </div>
+                  <TaskList
+                    tasks={overdueTasks}
+                    onToggle={handleToggle}
+                    onDelete={handleDelete}
+                    onOpenDetail={setDetailTask}
+                    onEditTitle={handleEditTitle}
+                    onToggleFocus={handleToggleFocus}
+                    onSnooze={handleSnooze}
+                  />
+                </section>
+              ) : null}
+
+              <section className="section" aria-labelledby="today-heading">
+                <div className="section-header">
+                  <div className="section-title-group">
+                    <h2 className="section-title" id="today-heading">
+                      Hari ini
+                    </h2>
+                    <span className="section-count">{todayActiveTasks.length}</span>
+                  </div>
+                </div>
+                <TaskList
+                  tasks={todayActiveTasks}
+                  onToggle={handleToggle}
+                  onDelete={handleDelete}
+                  onOpenDetail={setDetailTask}
+                  onEditTitle={handleEditTitle}
+                  onToggleFocus={handleToggleFocus}
+                  emptyIcon="task_alt"
+                  emptyTitle={
+                    allTodayDone
+                      ? 'Tuntas! Waktunya istirahat.'
+                      : 'Belum ada yang perlu dikerjakan. Tulis satu hal dulu.'
+                  }
+                  emptyDescription={
+                    allTodayDone
+                      ? 'Semua task hari ini sudah selesai.'
+                      : 'Tambahkan task baru lewat kolom cepat di atas.'
+                  }
+                />
+              </section>
+
+              {todayDoneTasks.length > 0 ? (
+                <section className="section completed-section" aria-labelledby="done-today-heading">
+                  <div className="section-header">
+                    <div className="section-title-group">
+                      <h2 className="section-title" id="done-today-heading">
+                        Selesai hari ini
+                      </h2>
+                      <span className="section-count">{todayDoneTasks.length}</span>
+                    </div>
+                  </div>
+                  <TaskList
+                    tasks={todayDoneTasks}
+                    onToggle={handleToggle}
+                    onDelete={handleDelete}
+                    onOpenDetail={setDetailTask}
+                    onEditTitle={handleEditTitle}
+                    onToggleFocus={handleToggleFocus}
+                  />
+                </section>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        <aside className="insights" aria-label="Ringkasan progres hari ini">
+          <section className={cn('progress-card', allTodayDone && 'progress-card-complete')}>
+            <p className="card-eyebrow">Progres hari ini</p>
+            <div className="progress-ring" role="img" aria-label={`Progres ${percent} persen`}>
+              <svg viewBox="0 0 140 140" aria-hidden="true">
+                <circle className="ring-track" cx="70" cy="70" r={radius} />
+                <circle
+                  className="ring-value"
+                  cx="70"
+                  cy="70"
+                  r={radius}
+                  strokeDasharray={circumference}
+                  strokeDashoffset={offset}
+                />
+              </svg>
+              <div className="progress-ring-center">
+                <strong>
+                  {percent}
+                  <small>%</small>
+                </strong>
+                <span>
+                  {doneToday} dari {totalToday}
+                </span>
+              </div>
             </div>
-            <TaskList
-              tasks={todayTasks}
-              onToggle={handleToggle}
-              onDelete={handleDelete}
-              onOpenDetail={setDetailTask}
-              onEditTitle={handleEditTitle}
-              onToggleFocus={handleToggleFocus}
-              emptyIcon="task_alt"
-              emptyTitle="Belum ada yang perlu dikerjakan. Tulis satu hal dulu."
-              emptyDescription="Tambahkan task baru lewat kolom cepat di atas."
-            />
+            <h3 className="progress-card-title">
+              {allTodayDone ? 'Tuntas hari ini' : 'Terus bergerak'}
+            </h3>
+            <p className="progress-card-desc">
+              {allTodayDone
+                ? 'Semua target hari ini beres.'
+                : 'Selesaikan satu task demi satu task.'}
+            </p>
+            <div className="progress-stats">
+              <div>
+                <b>{doneToday}</b>
+                <span>Selesai</span>
+              </div>
+              <div>
+                <b>{remainingToday}</b>
+                <span>Tersisa</span>
+              </div>
+            </div>
+            <div className="progress-extra">
+              <span className="progress-extra-label">Prioritas tinggi aktif</span>
+              <b className="progress-extra-value">{highPriorityActiveCount}</b>
+            </div>
           </section>
-        </>
-      )}
+
+          <section className="category-card" aria-labelledby="category-card-heading">
+            <h3 id="category-card-heading">Kategori aktif</h3>
+            {categoryStats.length === 0 ? (
+              <p className="page-subtitle">Belum ada task aktif berkategori.</p>
+            ) : (
+              <div className="category-list">
+                {categoryStats.map(([name, count]) => {
+                  const normalized = (name || '').toLowerCase();
+                  const dotClass =
+                    normalized === 'organisasi'
+                      ? 'category-dot-organisasi'
+                      : normalized === 'pribadi'
+                        ? 'category-dot-pribadi'
+                        : 'category-dot-kuliah';
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      className="category-row"
+                      onClick={() => navigate(`/semua?category=${encodeURIComponent(name)}`)}
+                    >
+                      <span className="category-row-left">
+                        <span className={cn('category-dot', dotClass)} aria-hidden="true" />
+                        <span>{name}</span>
+                      </span>
+                      <span className="category-row-right">
+                        <b>{count}</b>
+                        <Icon name="arrow_forward" size={16} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="gentle-note" aria-label="Catatan ringan">
+            <span className="gentle-note-label">
+              <Icon name="lightbulb" size={15} />
+              <span>Pengingat</span>
+            </span>
+            <p>Mulai dari tugas yang paling ringan untuk membangun ritme hari ini.</p>
+          </section>
+        </aside>
+      </div>
+
+      <footer className="page-footer">
+        <span>Tuntas</span>
+        <span>Kelola tugas harian secara terstruktur</span>
+      </footer>
 
       <TaskFormDialog
         open={showCreate}

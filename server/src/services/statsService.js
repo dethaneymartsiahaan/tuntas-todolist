@@ -1,8 +1,8 @@
 import { taskRepository } from '../repositories/taskRepository.js';
 
 export const statsService = {
-  async getToday(date) {
-    const tasks = await taskRepository.getAll();
+  async getToday(date, userId) {
+    const tasks = await taskRepository.getAll(userId);
     const todayTasks = tasks.filter((task) => task.dueDate === date);
     const total = todayTasks.length;
     const done = todayTasks.filter((task) => task.done).length;

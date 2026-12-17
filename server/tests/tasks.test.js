@@ -68,6 +68,7 @@ describe('Tasks API', () => {
   it('membuat task baru dengan nilai bawaan', async () => {
     const response = await request(context.app)
       .post('/api/v1/tasks')
+      .set('x-test-user-id', context.testUserId)
       .send({ title: '  Belajar React  ' });
 
     expect(response.status).toBe(201);
@@ -90,7 +91,10 @@ describe('Tasks API', () => {
   });
 
   it('menolak pembuatan task tanpa judul', async () => {
-    const response = await request(context.app).post('/api/v1/tasks').send({ title: '   ' });
+    const response = await request(context.app)
+      .post('/api/v1/tasks')
+      .set('x-test-user-id', context.testUserId)
+      .send({ title: '   ' });
 
     expect(response.status).toBe(422);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
@@ -102,6 +106,7 @@ describe('Tasks API', () => {
   it('menolak pembuatan task dengan judul terlalu panjang', async () => {
     const response = await request(context.app)
       .post('/api/v1/tasks')
+      .set('x-test-user-id', context.testUserId)
       .send({ title: 'a'.repeat(121) });
 
     expect(response.status).toBe(422);
@@ -111,6 +116,7 @@ describe('Tasks API', () => {
   it('menolak field yang tidak dikenal saat membuat task', async () => {
     const response = await request(context.app)
       .post('/api/v1/tasks')
+      .set('x-test-user-id', context.testUserId)
       .send({ title: 'Task', unknownField: 'x' });
 
     expect(response.status).toBe(422);
@@ -118,7 +124,7 @@ describe('Tasks API', () => {
   });
 
   it('mengambil daftar task dengan meta', async () => {
-    const response = await request(context.app).get('/api/v1/tasks');
+    const response = await request(context.app).get('/api/v1/tasks').set('x-test-user-id', context.testUserId);
 
     expect(response.status).toBe(200);
     expect(response.body.data).toHaveLength(3);
@@ -126,46 +132,46 @@ describe('Tasks API', () => {
   });
 
   it('mendukung filter status, priority, category, dan pencarian q', async () => {
-    const active = await request(context.app).get('/api/v1/tasks?status=active');
+    const active = await request(context.app).get('/api/v1/tasks?status=active').set('x-test-user-id', context.testUserId);
     expect(active.body.data.every((task) => task.done === false)).toBe(true);
 
-    const high = await request(context.app).get('/api/v1/tasks?priority=high');
+    const high = await request(context.app).get('/api/v1/tasks?priority=high').set('x-test-user-id', context.testUserId);
     expect(high.body.data).toHaveLength(1);
     expect(high.body.data[0].title).toBe('Tugas Aljabar');
 
-    const org = await request(context.app).get('/api/v1/tasks?category=Organisasi');
+    const org = await request(context.app).get('/api/v1/tasks?category=Organisasi').set('x-test-user-id', context.testUserId);
     expect(org.body.data).toHaveLength(1);
     expect(org.body.data[0].category).toBe('Organisasi');
 
-    const search = await request(context.app).get('/api/v1/tasks?q=agenda');
+    const search = await request(context.app).get('/api/v1/tasks?q=agenda').set('x-test-user-id', context.testUserId);
     expect(search.body.data).toHaveLength(1);
     expect(search.body.data[0].id).toBe(FIXED_TASKS[1].id);
   });
 
   it('mendukung sort, dir, dan pagination', async () => {
-    const sorted = await request(context.app).get('/api/v1/tasks?sort=priority&dir=desc');
+    const sorted = await request(context.app).get('/api/v1/tasks?sort=priority&dir=desc').set('x-test-user-id', context.testUserId);
     expect(sorted.body.data.map((task) => task.priority)).toEqual(['high', 'medium', 'low']);
 
-    const page1 = await request(context.app).get('/api/v1/tasks?sort=createdAt&dir=asc&page=1&limit=2');
+    const page1 = await request(context.app).get('/api/v1/tasks?sort=createdAt&dir=asc&page=1&limit=2').set('x-test-user-id', context.testUserId);
     expect(page1.body.data).toHaveLength(2);
     expect(page1.body.meta).toEqual({ total: 3, page: 1, limit: 2, totalPages: 2 });
 
-    const page2 = await request(context.app).get('/api/v1/tasks?sort=createdAt&dir=asc&page=2&limit=2');
+    const page2 = await request(context.app).get('/api/v1/tasks?sort=createdAt&dir=asc&page=2&limit=2').set('x-test-user-id', context.testUserId);
     expect(page2.body.data).toHaveLength(1);
     expect(page2.body.meta.page).toBe(2);
   });
 
   it('mengambil task berdasarkan id', async () => {
-    const response = await request(context.app).get(`/api/v1/tasks/${FIXED_TASKS[0].id}`);
+    const response = await request(context.app).get(`/api/v1/tasks/${FIXED_TASKS[0].id}`).set('x-test-user-id', context.testUserId);
 
     expect(response.status).toBe(200);
     expect(response.body.data.id).toBe(FIXED_TASKS[0].id);
   });
 
   it('mengembalikan 404 untuk task yang tidak ada', async () => {
-    const response = await request(context.app).get(
-      '/api/v1/tasks/99999999-9999-4999-8999-999999999999',
-    );
+    const response = await request(context.app)
+      .get('/api/v1/tasks/99999999-9999-4999-8999-999999999999')
+      .set('x-test-user-id', context.testUserId);
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('NOT_FOUND');
@@ -174,6 +180,7 @@ describe('Tasks API', () => {
   it('memperbarui task sebagian dan mengatur completedAt saat selesai', async () => {
     const response = await request(context.app)
       .patch(`/api/v1/tasks/${FIXED_TASKS[0].id}`)
+      .set('x-test-user-id', context.testUserId)
       .send({ done: true, title: 'Tugas Aljabar Revisi' });
 
     expect(response.status).toBe(200);
@@ -183,6 +190,7 @@ describe('Tasks API', () => {
 
     const undone = await request(context.app)
       .patch(`/api/v1/tasks/${FIXED_TASKS[0].id}`)
+      .set('x-test-user-id', context.testUserId)
       .send({ done: false });
     expect(undone.status).toBe(200);
     expect(undone.body.data.done).toBe(false);
@@ -190,12 +198,16 @@ describe('Tasks API', () => {
   });
 
   it('menolak patch kosong atau field tidak dikenal', async () => {
-    const empty = await request(context.app).patch(`/api/v1/tasks/${FIXED_TASKS[0].id}`).send({});
+    const empty = await request(context.app)
+      .patch(`/api/v1/tasks/${FIXED_TASKS[0].id}`)
+      .set('x-test-user-id', context.testUserId)
+      .send({});
     expect(empty.status).toBe(422);
     expect(empty.body.error.code).toBe('VALIDATION_ERROR');
 
     const unknown = await request(context.app)
       .patch(`/api/v1/tasks/${FIXED_TASKS[0].id}`)
+      .set('x-test-user-id', context.testUserId)
       .send({ nope: true });
     expect(unknown.status).toBe(422);
     expect(unknown.body.error.code).toBe('VALIDATION_ERROR');
@@ -204,6 +216,7 @@ describe('Tasks API', () => {
   it('menolak patch ke task yang tidak ada', async () => {
     const response = await request(context.app)
       .patch('/api/v1/tasks/99999999-9999-4999-8999-999999999999')
+      .set('x-test-user-id', context.testUserId)
       .send({ title: 'X' });
 
     expect(response.status).toBe(404);
@@ -211,15 +224,15 @@ describe('Tasks API', () => {
   });
 
   it('menghapus task dan mengembalikan 404 setelahnya', async () => {
-    const del = await request(context.app).delete(`/api/v1/tasks/${FIXED_TASKS[2].id}`);
+    const del = await request(context.app).delete(`/api/v1/tasks/${FIXED_TASKS[2].id}`).set('x-test-user-id', context.testUserId);
     expect(del.status).toBe(204);
 
-    const after = await request(context.app).get(`/api/v1/tasks/${FIXED_TASKS[2].id}`);
+    const after = await request(context.app).get(`/api/v1/tasks/${FIXED_TASKS[2].id}`).set('x-test-user-id', context.testUserId);
     expect(after.status).toBe(404);
   });
 
   it('menolak query yang tidak dikenal', async () => {
-    const response = await request(context.app).get('/api/v1/tasks?foo=bar');
+    const response = await request(context.app).get('/api/v1/tasks?foo=bar').set('x-test-user-id', context.testUserId);
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('BAD_REQUEST');
@@ -229,6 +242,7 @@ describe('Tasks API', () => {
     const response = await request(context.app)
       .post('/api/v1/tasks')
       .set('Content-Type', 'application/json')
+      .set('x-test-user-id', context.testUserId)
       .send('{bad json');
 
     expect(response.status).toBe(400);
@@ -236,15 +250,15 @@ describe('Tasks API', () => {
   });
 
   it('menjaga isFocus eksklusif saat POST dan PATCH', async () => {
-    const first = await request(context.app).post('/api/v1/tasks').send({ title: 'Fokus A', isFocus: true });
+    const first = await request(context.app).post('/api/v1/tasks').set('x-test-user-id', context.testUserId).send({ title: 'Fokus A', isFocus: true });
     expect(first.status).toBe(201);
     expect(first.body.data.isFocus).toBe(true);
 
-    const second = await request(context.app).post('/api/v1/tasks').send({ title: 'Fokus B', isFocus: true });
+    const second = await request(context.app).post('/api/v1/tasks').set('x-test-user-id', context.testUserId).send({ title: 'Fokus B', isFocus: true });
     expect(second.status).toBe(201);
     expect(second.body.data.isFocus).toBe(true);
 
-    const listAfterCreate = await request(context.app).get('/api/v1/tasks');
+    const listAfterCreate = await request(context.app).get('/api/v1/tasks').set('x-test-user-id', context.testUserId);
     const aAfterCreate = listAfterCreate.body.data.find((t) => t.id === first.body.data.id);
     const bAfterCreate = listAfterCreate.body.data.find((t) => t.id === second.body.data.id);
     expect(aAfterCreate.isFocus).toBe(false);
@@ -252,11 +266,12 @@ describe('Tasks API', () => {
 
     const patchA = await request(context.app)
       .patch(`/api/v1/tasks/${first.body.data.id}`)
+      .set('x-test-user-id', context.testUserId)
       .send({ isFocus: true });
     expect(patchA.status).toBe(200);
     expect(patchA.body.data.isFocus).toBe(true);
 
-    const listAfterPatch = await request(context.app).get('/api/v1/tasks');
+    const listAfterPatch = await request(context.app).get('/api/v1/tasks').set('x-test-user-id', context.testUserId);
     const aAfterPatch = listAfterPatch.body.data.find((t) => t.id === first.body.data.id);
     const bAfterPatch = listAfterPatch.body.data.find((t) => t.id === second.body.data.id);
     expect(aAfterPatch.isFocus).toBe(true);

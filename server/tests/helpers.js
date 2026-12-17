@@ -19,6 +19,7 @@ export async function createTestContext() {
   return {
     app,
     dataFile,
+    testUserId: 'test-user-1',
     async cleanup() {
       taskRepository._resetForTests();
       await fs.rm(tempDir, { recursive: true, force: true });

@@ -1,3 +1,5 @@
+import { supabase } from '../lib/supabaseClient.js';
+
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'NETWORK_ERROR', details = [] } = {}) {
     super(message);
@@ -14,9 +16,21 @@ const DEFAULT_HEADERS = {
 
 export async function request(path, options = {}) {
   const { method = 'GET', body, headers, keepalive = false, signal } = options;
+  const extraHeaders = { ...(headers ?? {}) };
+
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    if (token) {
+      extraHeaders.Authorization = `Bearer ${token}`;
+    }
+  } catch {
+    // ignore session errors, request will proceed without token
+  }
+
   const config = {
     method,
-    headers: { ...DEFAULT_HEADERS, ...(headers ?? {}) },
+    headers: { ...DEFAULT_HEADERS, ...extraHeaders },
     keepalive,
     signal,
   };

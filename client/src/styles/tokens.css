@@ -1,46 +1,101 @@
+/* Tuntas design tokens: layered blue surfaces, quiet depth, light & dark modes. */
 :root {
-  /* Warna - terang */
-  --bg: #f6f8fc;
-  --surface: #ffffff;
-  --surface-muted: #f3f5f9;
-  --text: #1f2430;
-  --muted: #5f6877;
-  --border: #e3e6ee;
-  --primary: #1a73e8;
-  --primary-soft: #e8f0fe;
-  --on-primary: #ffffff;
-  --success: #1e8e3e;
-  --success-soft: #e6f4ea;
-  --warning: #b06000;
-  --warning-soft: #fef7e0;
-  --danger: #d93025;
-  --danger-soft: #fce8e6;
+  color-scheme: light;
 
-  /* Tipografi */
-  --font-heading: 'Outfit', system-ui, -apple-system, sans-serif;
+  --background: oklch(0.976 0.006 260);
+  --foreground: oklch(0.27 0.035 265);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.57 0.19 262);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.953 0.015 262);
+  --secondary-foreground: oklch(0.42 0.12 265);
+  --muted: oklch(0.964 0.007 260);
+  --muted-foreground: oklch(0.5 0.024 263);
+  --accent: oklch(0.944 0.026 265);
+  --accent-foreground: var(--primary);
+  --border: oklch(0.915 0.013 260);
+  --input: var(--border);
+  --ring: var(--primary);
+
+  --success: oklch(0.51 0.13 164);
+  --success-soft: oklch(0.954 0.025 163);
+  --warning: oklch(0.56 0.14 65);
+  --warning-soft: oklch(0.967 0.026 77);
+  --destructive: oklch(0.55 0.185 26);
+  --danger-soft: oklch(0.972 0.012 25);
+
+  --focus: oklch(0.36 0.13 269);
+  --focus-end: oklch(0.48 0.175 268);
+  --focus-foreground: oklch(0.98 0.006 265);
+  --focus-muted: oklch(0.87 0.04 266);
+  --focus-highlight: oklch(0.91 0.095 77);
+
+  --organisasi: oklch(0.54 0.135 301);
+  --organisasi-soft: oklch(0.95 0.025 301);
+
+  /* Alias kompatibilitas untuk komponen lama */
+  --bg: var(--background);
+  --surface: var(--card);
+  --surface-muted: var(--muted);
+  --text: var(--foreground);
+  --muted-text: var(--muted-foreground);
+  --primary-soft: var(--accent);
+  --on-primary: var(--primary-foreground);
+  --danger: var(--destructive);
+
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-body);
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Bentuk & jarak */
   --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
 
-  /* Elevasi */
-  --shadow-soft: 0 12px 32px -8px rgba(31, 36, 48, 0.12);
+  --shadow-soft: 0 3px 14px oklch(0.3 0.04 260 / 0.045);
+  --shadow-hover: 0 6px 18px oklch(0.3 0.04 260 / 0.075);
+  --shadow-focus: 0 10px 26px oklch(0.4 0.14 268 / 0.18);
 
-  /* Fokus */
   --focus-ring: 2px solid var(--primary);
   --focus-offset: 2px;
 
-  /* Layout */
-  --sidebar-width: 260px;
-  --content-max: 720px;
+  --sidebar-width: 242px;
+  --content-max: 1180px;
   --bottom-nav-height: 72px;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.19 0.026 265);
+  --foreground: oklch(0.94 0.013 260);
+  --card: oklch(0.235 0.032 265);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.74 0.15 262);
+  --primary-foreground: oklch(0.2 0.04 265);
+  --secondary: oklch(0.29 0.05 265);
+  --secondary-foreground: oklch(0.84 0.08 260);
+  --muted: oklch(0.26 0.03 260);
+  --muted-foreground: oklch(0.74 0.025 263);
+  --accent: oklch(0.29 0.055 265);
+  --accent-foreground: var(--primary);
+  --border: oklch(0.34 0.032 260);
+  --input: var(--border);
+  --ring: var(--primary);
+
+  --success: oklch(0.75 0.13 164);
+  --success-soft: oklch(0.28 0.045 163);
+  --warning: oklch(0.78 0.13 77);
+  --warning-soft: oklch(0.29 0.035 77);
+  --destructive: oklch(0.73 0.16 26);
+  --danger-soft: oklch(0.29 0.03 25);
+
+  --organisasi: oklch(0.79 0.12 301);
+  --organisasi-soft: oklch(0.29 0.04 301);
+
+  --shadow-soft: 0 4px 18px oklch(0.08 0.02 265 / 0.35);
+  --shadow-hover: 0 8px 24px oklch(0.08 0.02 265 / 0.45);
+  --shadow-focus: 0 12px 28px oklch(0.1 0.05 265 / 0.45);
 }

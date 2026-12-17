@@ -7,6 +7,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   CLIENT_ORIGIN: z.string().trim().min(1).default('http://localhost:5173'),
   DATA_FILE: z.string().trim().min(1).optional(),
+  SUPABASE_URL: z.string().trim().min(1).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1).optional(),
+  SUPABASE_ANON_KEY: z.string().trim().min(1).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

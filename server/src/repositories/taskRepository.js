@@ -4,8 +4,13 @@ import { createSupabaseTaskRepository } from './taskRepository.supabase.js';
 let cachedRepo = null;
 
 function resolveRepo() {
+  const isTest = (process.env.NODE_ENV || '').toLowerCase() === 'test';
+  const forceFile = process.env.TASKS_REPO === 'file';
   const useSupabase =
-    Boolean(process.env.SUPABASE_URL) && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+    !isTest &&
+    !forceFile &&
+    Boolean(process.env.SUPABASE_URL) &&
+    Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!useSupabase) return fileTaskRepository;
   if (!cachedRepo) cachedRepo = createSupabaseTaskRepository();
   return cachedRepo;
@@ -24,6 +29,9 @@ export const taskRepository = new Proxy(
 );
 
 export function isUsingSupabase() {
+  const isTest = (process.env.NODE_ENV || '').toLowerCase() === 'test';
+  const forceFile = process.env.TASKS_REPO === 'file';
+  if (isTest || forceFile) return false;
   return Boolean(process.env.SUPABASE_URL) && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 

@@ -19,16 +19,17 @@ export function QuickAdd({ onCreate, onOpenFullForm, isPending }) {
 
   const liveError = useMemo(() => {
     if (!touched) return '';
-    const msg = validateParsed(parsed);
-    return msg;
+    return validateParsed(parsed);
   }, [parsed, touched]);
 
   const removeChip = (chip) => {
     let next = title;
-    if (chip.key === 'due' && chip.token) {
-      // remove keyword variants
-      next = next.replace(/\bhari\s+ini\b/i, ' ').replace(/\bbesok\b/i, ' ').replace(/\blusa\b/i, ' ');
-    } else if (chip.key === 'priority' && chip.token) {
+    if (chip.key === 'due') {
+      next = next
+        .replace(/\bhari\s+ini\b/i, ' ')
+        .replace(/\bbesok\b/i, ' ')
+        .replace(/\blusa\b/i, ' ');
+    } else if (chip.key === 'priority') {
       next = next.replace(/!(rendah|sedang|tinggi)\b/gi, ' ');
     } else if (chip.key === 'category') {
       next = next.replace(/#([^\s#]+)/g, ' ');
@@ -44,6 +45,7 @@ export function QuickAdd({ onCreate, onOpenFullForm, isPending }) {
     setTouched(true);
     setError(message);
     if (message) return;
+
     try {
       await onCreate({
         title: parsed.title.trim(),
@@ -55,14 +57,14 @@ export function QuickAdd({ onCreate, onOpenFullForm, isPending }) {
       setError('');
       setTouched(false);
     } catch {
-      // Error surfaced by page banner via mutation state; keep input.
+      // Error ditangani di halaman melalui banner mutasi; pertahankan input pengguna.
     }
   };
 
   const chips = parsed.chips ?? [];
 
   return (
-    <form className="card quick-add" onSubmit={handleSubmit}>
+    <form className="card quick-add" onSubmit={handleSubmit} noValidate>
       <div className="quick-add-row">
         <div className="field">
           <label className="field-label" htmlFor="quick-add-title">
@@ -85,10 +87,13 @@ export function QuickAdd({ onCreate, onOpenFullForm, isPending }) {
               }}
               onBlur={() => setTouched(true)}
               aria-invalid={Boolean(error || liveError)}
-              aria-describedby="quick-add-error"
+              aria-describedby={
+                chips.length === 0 ? 'quick-add-error quick-add-help' : 'quick-add-error'
+              }
               autoComplete="off"
             />
           </div>
+
           {chips.length > 0 ? (
             <div className="quick-add-chips" aria-label="Pratinjau hasil deteksi cepat">
               <span className="quick-add-chips-label">Terdeteksi:</span>
@@ -102,21 +107,42 @@ export function QuickAdd({ onCreate, onOpenFullForm, isPending }) {
                   title="Klik untuk membatalkan deteksi"
                 >
                   <span>{chip.label}</span>
-                  <span className="chip-x" aria-hidden="true">×</span>
+                  <span className="chip-x" aria-hidden="true">
+                    ×
+                  </span>
                 </button>
               ))}
             </div>
-          ) : null}
+          ) : (
+            <p className="quick-help" id="quick-add-help">
+              <span>
+                Ketik <strong>besok</strong> untuk tenggat
+              </span>
+              <span>
+                <strong>!tinggi</strong> untuk prioritas
+              </span>
+              <span>
+                <strong>#kuliah</strong> untuk kategori
+              </span>
+            </p>
+          )}
+
           <p className="field-error" id="quick-add-error" role="status" aria-live="polite">
             {error || liveError}
           </p>
         </div>
+
         <div className="quick-add-actions">
           <Button type="submit" disabled={isPending}>
             Tambah
           </Button>
-          <Button type="button" variant="secondary" onClick={onOpenFullForm} aria-label="Buka form tambah lengkap">
-            <Icon name="tune" />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onOpenFullForm}
+            aria-label="Buka form tambah lengkap"
+          >
+            <Icon name="tune" size={18} />
             <span>Lengkap</span>
           </Button>
         </div>

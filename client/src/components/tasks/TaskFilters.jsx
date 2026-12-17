@@ -9,9 +9,10 @@ const STATUS_TABS = [
 
 export function TaskFilters({ filters, onChange }) {
   const update = (patch) => onChange({ ...filters, ...patch, page: 1 });
+  const hasFilter = Boolean(filters.q.trim() || filters.priority || filters.category);
 
   return (
-    <div className="filters-bar">
+    <section className="filters-bar" aria-label="Filter dan pencarian task">
       <div className="tabs" role="tablist" aria-label="Filter status">
         {STATUS_TABS.map((tab) => (
           <button
@@ -28,24 +29,30 @@ export function TaskFilters({ filters, onChange }) {
       </div>
 
       <div className="filters-row">
-        <div className="field search-field">
-          <label className="field-label" htmlFor="task-search">Cari task</label>
-          <span className="search-icon" aria-hidden="true">
-            <Icon name="search" size={20} />
-          </span>
-          <input
-            id="task-search"
-            className="input"
-            type="search"
-            placeholder="Cari judul atau catatan..."
-            value={filters.q}
-            onChange={(event) => update({ q: event.target.value })}
-            autoComplete="off"
-          />
+        <div className="field">
+          <label className="field-label" htmlFor="task-search">
+            Cari task
+          </label>
+          <div className="search-field">
+            <span className="search-icon" aria-hidden="true">
+              <Icon name="search" size={19} />
+            </span>
+            <input
+              id="task-search"
+              className="input"
+              type="search"
+              placeholder="Cari judul atau catatan..."
+              value={filters.q}
+              onChange={(event) => update({ q: event.target.value })}
+              autoComplete="off"
+            />
+          </div>
         </div>
 
         <div className="field">
-          <label className="field-label" htmlFor="filter-priority">Prioritas</label>
+          <label className="field-label" htmlFor="filter-priority">
+            Prioritas
+          </label>
           <select
             id="filter-priority"
             className="select"
@@ -62,7 +69,9 @@ export function TaskFilters({ filters, onChange }) {
         </div>
 
         <div className="field">
-          <label className="field-label" htmlFor="filter-category">Kategori</label>
+          <label className="field-label" htmlFor="filter-category">
+            Kategori
+          </label>
           <select
             id="filter-category"
             className="select"
@@ -78,6 +87,19 @@ export function TaskFilters({ filters, onChange }) {
           </select>
         </div>
       </div>
-    </div>
+
+      {hasFilter ? (
+        <div className="active-filters">
+          <span>Filter sedang aktif</span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => update({ q: '', priority: '', category: '' })}
+          >
+            Reset filter
+          </button>
+        </div>
+      ) : null}
+    </section>
   );
 }

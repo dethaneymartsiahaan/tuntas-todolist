@@ -136,58 +136,70 @@ async function readTasks() {
 }
 
 export const fileTaskRepository = {
-  async getAll() {
-    return readTasks();
-  },
-
-  async getById(id) {
+  async getAll(userId) {
     const tasks = await readTasks();
-    return tasks.find((task) => task.id === id) ?? null;
+    if (!userId) return tasks;
+    return tasks.filter((task) => task.user_id === userId || task.userId === userId || !task.user_id);
   },
 
-  async create(task) {
+  async getById(id, userId) {
+    const tasks = await readTasks();
+    const task = tasks.find((t) => t.id === id) ?? null;
+    if (!task) return null;
+    if (userId && task.user_id && task.user_id !== userId && task.userId !== userId) return null;
+    return task;
+  },
+
+  async create(task, userId) {
     return enqueueWrite(async () => {
       const tasks = await readTasks();
-      tasks.push(task);
+      const toSave = userId ? { ...task, user_id: userId } : task;
+      tasks.push(toSave);
       await atomicWrite(tasks);
-      return task;
+      return toSave;
     });
   },
 
-  async update(id, updater) {
+  async update(id, updater, userId) {
     return enqueueWrite(async () => {
       const tasks = await readTasks();
       const index = tasks.findIndex((task) => task.id === id);
       if (index === -1) return null;
+      if (userId && tasks[index].user_id && tasks[index].user_id !== userId && tasks[index].userId !== userId) return null;
       const updated = typeof updater === 'function' ? updater(tasks[index]) : { ...tasks[index], ...updater };
-      tasks[index] = updated;
+      tasks[index] = userId ? { ...updated, user_id: userId } : updated;
       await atomicWrite(tasks);
-      return updated;
+      return tasks[index];
     });
   },
 
-  async remove(id) {
+  async remove(id, userId) {
     return enqueueWrite(async () => {
       const tasks = await readTasks();
       const index = tasks.findIndex((task) => task.id === id);
       if (index === -1) return false;
+      if (userId && tasks[index].user_id && tasks[index].user_id !== userId && tasks[index].userId !== userId) return false;
       tasks.splice(index, 1);
       await atomicWrite(tasks);
       return true;
     });
   },
 
-  async saveAll(tasks) {
+  async saveAll(tasks, userId) {
     return enqueueWrite(async () => {
-      await atomicWrite(tasks);
-      return tasks;
+      const existing = await readTasks();
+      const others = userId ? existing.filter((t) => t.user_id && t.user_id !== userId && t.userId !== userId) : [];
+      const merged = [...others, ...(userId ? tasks.map((t) => ({ ...t, user_id: userId })) : tasks)];
+      await atomicWrite(merged);
+      return userId ? merged.filter((t) => t.user_id === userId || t.userId === userId) : merged;
     });
   },
 
-  async getNextOrder() {
+  async getNextOrder(userId) {
     const tasks = await readTasks();
-    if (tasks.length === 0) return 1;
-    return Math.max(...tasks.map((task) => (typeof task.order === 'number' ? task.order : 0))) + 1;
+    const scoped = userId ? tasks.filter((t) => !t.user_id || t.user_id === userId || t.userId === userId) : tasks;
+    if (scoped.length === 0) return 1;
+    return Math.max(...scoped.map((task) => (typeof task.order === 'number' ? task.order : 0))) + 1;
   },
 
   _resetForTests() {

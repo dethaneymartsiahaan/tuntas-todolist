@@ -57,8 +57,8 @@ function toCamel(row) {
   };
 }
 
-function toSnake(task) {
-  return {
+function toSnake(task, userId) {
+  const row = {
     id: task.id,
     title: task.title,
     notes: task.notes ?? '',
@@ -74,6 +74,8 @@ function toSnake(task) {
     updated_at: task.updatedAt,
     completed_at: task.completedAt ?? null,
   };
+  if (userId) row.user_id = userId;
+  return row;
 }
 
 function getSupabaseClient() {
@@ -158,32 +160,36 @@ async function ensureSeeded(supabase) {
 export function createSupabaseTaskRepository() {
   const supabase = getSupabaseClient();
   return {
-    async getAll() {
+    async getAll(userId) {
       await ensureSeeded(supabase);
-      const { data, error } = await supabase.from('tasks').select('*');
+      let query = supabase.from('tasks').select('*');
+      if (userId) query = query.eq('user_id', userId);
+      const { data, error } = await query;
       if (error) throw error;
       return (data ?? []).map(toCamel);
     },
-    async getById(id) {
+    async getById(id, userId) {
       await ensureSeeded(supabase);
-      const { data, error } = await supabase.from('tasks').select('*').eq('id', id).maybeSingle();
+      let query = supabase.from('tasks').select('*').eq('id', id);
+      if (userId) query = query.eq('user_id', userId);
+      const { data, error } = await query.maybeSingle();
       if (error) throw error;
       return toCamel(data);
     },
-    async create(task) {
+    async create(task, userId) {
       await ensureSeeded(supabase);
-      const row = toSnake(task);
+      const row = toSnake(task, userId);
       const { data, error } = await supabase.from('tasks').insert(row).select('*').single();
       if (error) throw error;
       return toCamel(data);
     },
-    async update(id, updater) {
+    async update(id, updater, userId) {
       await ensureSeeded(supabase);
-      const existing = await this.getById(id);
+      const existing = await this.getById(id, userId);
       if (!existing) return null;
       const next = typeof updater === 'function' ? updater(existing) : { ...existing, ...updater };
-      const row = toSnake(next);
-      const { data, error } = await supabase
+      const row = toSnake(next, userId);
+      let query = supabase
         .from('tasks')
         .update({
           title: row.title,
@@ -199,31 +205,36 @@ export function createSupabaseTaskRepository() {
           updated_at: row.updated_at,
           completed_at: row.completed_at,
         })
-        .eq('id', id)
-        .select('*')
-        .single();
+        .eq('id', id);
+      if (userId) query = query.eq('user_id', userId);
+      const { data, error } = await query.select('*').single();
       if (error) throw error;
       return toCamel(data);
     },
-    async remove(id) {
+    async remove(id, userId) {
       await ensureSeeded(supabase);
-      const { data, error } = await supabase.from('tasks').delete().eq('id', id).select('id');
+      let query = supabase.from('tasks').delete().eq('id', id);
+      if (userId) query = query.eq('user_id', userId);
+      const { data, error } = await query.select('id');
       if (error) throw error;
       return Array.isArray(data) && data.length > 0;
     },
-    async saveAll(tasks) {
+    async saveAll(tasks, userId) {
       await ensureSeeded(supabase);
       if (!Array.isArray(tasks) || tasks.length === 0) return tasks;
-      const rows = tasks.map(toSnake);
+      const rows = tasks.map((t) => toSnake(t, userId));
       const { data, error } = await supabase.from('tasks').upsert(rows, { onConflict: 'id' }).select('*');
       if (error) throw error;
-      return (data ?? []).map(toCamel);
+      const filtered = userId ? (data ?? []).filter((r) => r.user_id === userId) : data ?? [];
+      return filtered.map(toCamel);
     },
-    async getNextOrder() {
+    async getNextOrder(userId) {
       await ensureSeeded(supabase);
-    const { data, error } = await supabase.from('tasks').select('sort_order');
-    if (error) throw error;
-    const orders = (data ?? []).map((r) => (typeof r.sort_order === 'number' ? r.sort_order : 0));
+      let query = supabase.from('tasks').select('sort_order');
+      if (userId) query = query.eq('user_id', userId);
+      const { data, error } = await query;
+      if (error) throw error;
+      const orders = (data ?? []).map((r) => (typeof r.sort_order === 'number' ? r.sort_order : 0));
       if (orders.length === 0) return 1;
       return Math.max(...orders) + 1;
     },

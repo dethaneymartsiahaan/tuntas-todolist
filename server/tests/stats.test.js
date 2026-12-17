@@ -82,7 +82,9 @@ describe('GET /api/v1/stats/today', () => {
   });
 
   it('mengembalikan statistik hari ini berdasarkan date', async () => {
-    const response = await request(context.app).get('/api/v1/stats/today?date=2026-12-17');
+    const response = await request(context.app)
+      .get('/api/v1/stats/today?date=2026-12-17')
+      .set('x-test-user-id', context.testUserId);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -97,11 +99,11 @@ describe('GET /api/v1/stats/today', () => {
   });
 
   it('menolak bila date tidak ada atau tidak valid', async () => {
-    const missing = await request(context.app).get('/api/v1/stats/today');
+    const missing = await request(context.app).get('/api/v1/stats/today').set('x-test-user-id', context.testUserId);
     expect(missing.status).toBe(400);
     expect(missing.body.error.code).toBe('BAD_REQUEST');
 
-    const invalid = await request(context.app).get('/api/v1/stats/today?date=17-12-2026');
+    const invalid = await request(context.app).get('/api/v1/stats/today?date=17-12-2026').set('x-test-user-id', context.testUserId);
     expect(invalid.status).toBe(400);
     expect(invalid.body.error.code).toBe('BAD_REQUEST');
   });

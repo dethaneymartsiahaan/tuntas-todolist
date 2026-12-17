@@ -8,6 +8,7 @@ export function TaskList({
   onOpenDetail,
   onEditTitle,
   onToggleFocus,
+  onSnooze,
   emptyIcon = 'inbox',
   emptyTitle,
   emptyDescription,
@@ -27,6 +28,7 @@ export function TaskList({
           onOpenDetail={onOpenDetail}
           onEditTitle={onEditTitle}
           onToggleFocus={onToggleFocus}
+          onSnooze={onSnooze}
         />
       ))}
     </ul>

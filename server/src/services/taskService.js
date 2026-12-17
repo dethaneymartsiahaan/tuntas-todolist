@@ -74,9 +74,9 @@ function paginate(items, page, limit) {
 }
 
 export const taskService = {
-  async list(query) {
+  async list(query, userId) {
     const { status, priority, category, q, sort, dir, page, limit } = query;
-    let tasks = await taskRepository.getAll();
+    let tasks = await taskRepository.getAll(userId);
 
     if (status === 'active') tasks = tasks.filter((task) => !task.done);
     if (status === 'done') tasks = tasks.filter((task) => task.done);
@@ -98,33 +98,33 @@ export const taskService = {
     return paginate(sorted, page, limit);
   },
 
-  async getById(id) {
-    const task = await taskRepository.getById(id);
+  async getById(id, userId) {
+    const task = await taskRepository.getById(id, userId);
     if (!task) {
       throw AppError.notFound('Task tidak ditemukan');
     }
     return task;
   },
 
-  async create(payload) {
+  async create(payload, userId) {
     const order =
-      typeof payload.order === 'number' ? payload.order : await taskRepository.getNextOrder();
+      typeof payload.order === 'number' ? payload.order : await taskRepository.getNextOrder(userId);
     const task = buildTask(payload, order);
-    const created = await taskRepository.create(task);
+    const created = await taskRepository.create(task, userId);
     if (created.isFocus) {
-      const all = await taskRepository.getAll();
+      const all = await taskRepository.getAll(userId);
       const changed = all.filter((t) => t.id !== created.id && t.isFocus);
       if (changed.length > 0) {
         const updatedAll = all.map((t) => (t.id === created.id ? t : { ...t, isFocus: false, updatedAt: nowIso() }));
-        await taskRepository.saveAll(updatedAll);
+        await taskRepository.saveAll(updatedAll, userId);
         return updatedAll.find((t) => t.id === created.id) ?? created;
       }
     }
     return created;
   },
 
-  async update(id, payload) {
-    const existing = await taskRepository.getById(id);
+  async update(id, payload, userId) {
+    const existing = await taskRepository.getById(id, userId);
     if (!existing) {
       throw AppError.notFound('Task tidak ditemukan');
     }
@@ -158,13 +158,13 @@ export const taskService = {
 
     next.updatedAt = timestamp;
 
-    const updated = await taskRepository.update(id, () => next);
+    const updated = await taskRepository.update(id, () => next, userId);
     if (!updated) {
       throw AppError.notFound('Task tidak ditemukan');
     }
 
     if (payload.isFocus === true) {
-      const all = await taskRepository.getAll();
+      const all = await taskRepository.getAll(userId);
       const others = all.filter((t) => t.id !== id && t.isFocus);
       if (others.length > 0) {
         const updatedAll = all.map((t) => {
@@ -172,7 +172,7 @@ export const taskService = {
           if (t.isFocus) return { ...t, isFocus: false, updatedAt: timestamp };
           return t;
         });
-        await taskRepository.saveAll(updatedAll);
+        await taskRepository.saveAll(updatedAll, userId);
         return updatedAll.find((t) => t.id === id) ?? updated;
       }
     }
@@ -180,8 +180,8 @@ export const taskService = {
     return updated;
   },
 
-  async remove(id) {
-    const removed = await taskRepository.remove(id);
+  async remove(id, userId) {
+    const removed = await taskRepository.remove(id, userId);
     if (!removed) {
       throw AppError.notFound('Task tidak ditemukan');
     }

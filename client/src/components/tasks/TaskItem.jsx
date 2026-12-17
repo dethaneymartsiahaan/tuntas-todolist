@@ -4,7 +4,22 @@ import { getDueLabel, getDueStatus, todayLocalIso } from '../../lib/date.js';
 import { getPriorityMeta } from '../../lib/format.js';
 import { cn } from '../../lib/cn.js';
 
-export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, onToggleFocus }) {
+function getCategoryClass(category) {
+  const normalized = (category || '').toLowerCase();
+  if (normalized === 'organisasi') return 'category-organisasi';
+  if (normalized === 'pribadi') return 'category-pribadi';
+  return 'category-kuliah';
+}
+
+export function TaskItem({
+  task,
+  onToggle,
+  onDelete,
+  onOpenDetail,
+  onEditTitle,
+  onToggleFocus,
+  onSnooze,
+}) {
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(task.title);
   const [editError, setEditError] = useState('');
@@ -12,13 +27,15 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
 
   useEffect(() => () => clearTimeout(clickTimerRef.current), []);
 
-  const dueStatus = getDueStatus(task.dueDate, todayLocalIso());
-  const dueLabel = getDueLabel(task.dueDate, todayLocalIso());
+  const today = todayLocalIso();
+  const dueStatus = getDueStatus(task.dueDate, today);
+  const dueLabel = getDueLabel(task.dueDate, today);
   const priority = getPriorityMeta(task.priority);
   const isOverdue = dueStatus === 'overdue' && !task.done;
+  const subtaskTotal = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
+  const subtaskDone = subtaskTotal > 0 ? task.subtasks.filter((s) => s.done).length : 0;
 
   const dueClass = useMemo(() => {
-    if (!dueStatus) return '';
     if (dueStatus === 'overdue') return 'meta-overdue';
     if (dueStatus === 'today') return 'meta-today';
     if (dueStatus === 'tomorrow') return 'meta-tomorrow';
@@ -66,7 +83,9 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
       <button
         type="button"
         className={cn('task-check', task.done && 'checked')}
-        aria-label={task.done ? `Tandai "${task.title}" belum selesai` : `Tandai "${task.title}" selesai`}
+        aria-label={
+          task.done ? `Tandai "${task.title}" belum selesai` : `Tandai "${task.title}" selesai`
+        }
         aria-pressed={task.done}
         onClick={() => onToggle(task)}
       >
@@ -103,7 +122,6 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
                     }
                   }}
                   onBlur={() => {
-                    // Save on blur unless value unchanged/invalid-empty? keep simple: attempt commit.
                     if (draftTitle.trim() !== task.title) commitEdit();
                     else cancelEdit();
                   }}
@@ -111,7 +129,12 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
                   aria-describedby={`edit-title-error-${task.id}`}
                   autoFocus
                 />
-                <p className="field-error" id={`edit-title-error-${task.id}`} role="status" aria-live="polite">
+                <p
+                  className="field-error"
+                  id={`edit-title-error-${task.id}`}
+                  role="status"
+                  aria-live="polite"
+                >
                   {editError}
                 </p>
               </div>
@@ -138,7 +161,11 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
         </div>
 
         <div className="task-meta">
-          {task.category ? <span className="chip chip-category">{task.category}</span> : null}
+          {task.category ? (
+            <span className={cn('chip', 'chip-category', getCategoryClass(task.category))}>
+              {task.category}
+            </span>
+          ) : null}
 
           <span className={cn('chip', `chip-priority-${task.priority}`)}>
             <Icon name={priority.icon} size={14} />
@@ -147,15 +174,23 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
 
           {dueLabel ? (
             <span className={cn('meta-item', dueClass)}>
-              <Icon name={dueStatus === 'overdue' ? 'event_busy' : 'event'} size={16} />
+              <Icon name={dueStatus === 'overdue' ? 'event_busy' : 'event'} size={15} />
               <span>{dueLabel}</span>
-              {dueStatus === 'upcoming' ? null : null}
+            </span>
+          ) : null}
+
+          {subtaskTotal > 0 ? (
+            <span className="meta-item">
+              <Icon name="checklist" size={15} />
+              <span>
+                {subtaskDone}/{subtaskTotal} langkah
+              </span>
             </span>
           ) : null}
 
           {task.notes ? (
             <span className="meta-item">
-              <Icon name="notes" size={16} />
+              <Icon name="notes" size={15} />
               <span>Ada catatan</span>
             </span>
           ) : null}
@@ -163,31 +198,48 @@ export function TaskItem({ task, onToggle, onDelete, onOpenDetail, onEditTitle, 
       </div>
 
       <div className="task-actions">
+        {isOverdue && onSnooze ? (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Tunda "${task.title}" ke besok`}
+            title="Tunda ke besok"
+            onClick={() => onSnooze(task)}
+          >
+            <Icon name="schedule" size={18} />
+          </button>
+        ) : null}
+
         {onToggleFocus ? (
           <button
             type="button"
             className={cn('icon-btn', task.isFocus && 'is-focus')}
-            aria-label={task.isFocus ? `Lepas fokus dari ${task.title}` : `Jadikan fokus: ${task.title}`}
+            aria-label={
+              task.isFocus ? `Lepas fokus dari ${task.title}` : `Jadikan fokus: ${task.title}`
+            }
+            title={task.isFocus ? 'Lepas fokus' : 'Jadikan fokus utama'}
             onClick={() => onToggleFocus(task)}
           >
-            <Icon name="star" filled={Boolean(task.isFocus)} />
+            <Icon name="star" size={18} filled={Boolean(task.isFocus)} />
           </button>
         ) : null}
+
         <button
           type="button"
           className="icon-btn"
           aria-label={`Edit task ${task.title}`}
           onClick={() => onOpenDetail(task)}
         >
-          <Icon name="edit" />
+          <Icon name="edit" size={18} />
         </button>
+
         <button
           type="button"
           className="icon-btn danger"
           aria-label={`Hapus task ${task.title}`}
           onClick={() => onDelete(task)}
         >
-          <Icon name="delete" />
+          <Icon name="delete" size={18} />
         </button>
       </div>
     </li>
