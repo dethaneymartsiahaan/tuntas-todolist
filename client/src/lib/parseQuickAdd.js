@@ -18,8 +18,23 @@ const DUE_LABEL = {
   dayafter: 'Lusa',
 };
 
+const CATEGORY_MAP = new Map([
+  ['kuliah', 'Kuliah'],
+  ['organisasi', 'Organisasi'],
+  ['pribadi', 'Pribadi'],
+]);
+
 function normalizeSpaces(text) {
   return text.replace(/\s+/g, ' ').trim();
+}
+
+function normalizeCategory(rawCategory) {
+  const trimmed = String(rawCategory ?? '').trim();
+  if (!trimmed) return null;
+  const key = trimmed.toLowerCase();
+  if (CATEGORY_MAP.has(key)) return CATEGORY_MAP.get(key);
+  // fallback: capitalize first char
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
 export function parseQuickAdd(input) {
@@ -70,12 +85,16 @@ export function parseQuickAdd(input) {
   }
   if (category) {
     working = working.replace(/#([^\s#]+)/g, ' ');
+    const normalizedCategory = normalizeCategory(category);
     chips.push({
       key: 'category',
-      label: `# ${category}`,
-      value: category,
+      label: `# ${normalizedCategory}`,
+      value: normalizedCategory,
       token: `#${category}`,
     });
+    category = normalizedCategory;
+  } else {
+    category = null;
   }
 
   // Due chip

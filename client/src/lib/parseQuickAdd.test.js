@@ -16,7 +16,7 @@ describe('parseQuickAdd', () => {
     expect(result.title).toBe('Laporan PKK');
     expect(result.dueDate).toBe('2026-12-18');
     expect(result.priority).toBe('high');
-    expect(result.category).toBe('kuliah');
+    expect(result.category).toBe('Kuliah');
     expect(result.chips.map((c) => c.key)).toEqual(['due', 'priority', 'category']);
   });
 
@@ -43,7 +43,11 @@ describe('parseQuickAdd', () => {
   it('uses last priority and last category when duplicated', () => {
     const result = parseQuickAdd('Tugas !sedang lanjutan !tinggi #kuliah #organisasi');
     expect(result.priority).toBe('high');
-    expect(result.category).toBe('organisasi');
+    expect(result.category).toBe('Organisasi');
     expect(result.title).toBe('Tugas lanjutan');
+  });
+
+  it('normalizes common category tokens', () => {
+    expect(parseQuickAdd('A #pribadi').category).toBe('Pribadi');
   });
 });
