@@ -41,8 +41,8 @@ export async function chatWithTuntasAsisten({ userId, message, history }) {
     .map((key) => (typeof key === 'string' ? key.trim() : ''))
     .filter(Boolean);
   const model =
-    (process.env.GEMINI_MODEL ?? env.GEMINI_MODEL ?? 'gemini-2.5-flash').trim() ||
-    'gemini-2.5-flash';
+    (process.env.GEMINI_MODEL ?? env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite').trim() ||
+    'gemini-3.5-flash-lite';
   const tasks = await taskRepository.getAll(userId);
   const taskContext = formatTaskContext(tasks);
 
@@ -61,7 +61,10 @@ export async function chatWithTuntasAsisten({ userId, message, history }) {
     };
   }
 
-  for (const apiKey of apiKeys) {
+  let sawRateLimit = false;
+
+  for (let i = 0; i < apiKeys.length; i += 1) {
+    const apiKey = apiKeys[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     try {
@@ -79,14 +82,15 @@ export async function chatWithTuntasAsisten({ userId, message, history }) {
       });
 
       if (response.status === 429) {
+        sawRateLimit = true;
+        console.warn(`[Tuntas Asisten] Key #${i + 1} kena rate limit (429) pada model ${model}, mencoba key berikutnya...`);
         continue;
       }
 
       if (!response.ok) {
-        return {
-          ok: false,
-          message: 'Maaf, asisten sedang tidak bisa merespons. Coba lagi sebentar.',
-        };
+        const errorBody = await response.text().catch(() => '');
+        console.error(`[Tuntas Asisten] Key #${i + 1} Gemini error ${response.status} (model: ${model}):`, errorBody);
+        continue;
       }
 
       const payload = await response.json();
@@ -101,16 +105,21 @@ export async function chatWithTuntasAsisten({ userId, message, history }) {
       }
 
       return { ok: true, text };
-    } catch {
-      return {
-        ok: false,
-        message: 'Maaf, terjadi gangguan koneksi ke asisten. Coba lagi sebentar.',
-      };
+    } catch (error) {
+      console.error(`[Tuntas Asisten] Key #${i + 1} gagal terhubung ke Gemini:`, error);
+      continue;
     }
+  }
+
+  if (sawRateLimit) {
+    return {
+      ok: false,
+      message: 'Terlalu banyak permintaan ke asisten. Coba lagi beberapa saat.',
+    };
   }
 
   return {
     ok: false,
-    message: 'Terlalu banyak permintaan ke asisten. Coba lagi beberapa saat.',
+    message: 'Maaf, asisten sedang tidak bisa merespons. Coba lagi sebentar.',
   };
 }
