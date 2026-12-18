@@ -1,6 +1,6 @@
 # Tuntas (To-Do List Full-Stack)
 
-Aplikasi to-do list multi-akun dengan autentikasi Supabase (email & kata sandi, plus Google OAuth) untuk GDGoC UNSRI (Soal 3). Frontend dibangun dengan React + Vite + Tailwind CSS, dan backend dibangun dengan Express + Node.js menggunakan Supabase Postgres (atau fallback file JSON atomik untuk pengembangan lokal).
+Aplikasi to-do list multi-akun dengan autentikasi Supabase (email & kata sandi, plus Google OAuth). Frontend dibangun dengan React + Vite + Tailwind CSS, dan backend dibangun dengan Express + Node.js menggunakan Supabase Postgres (atau fallback file JSON atomik untuk pengembangan lokal).
 
 **Live Production:** [https://tuntas-list.vercel.app](https://tuntas-list.vercel.app)
 
